@@ -1,0 +1,354 @@
+import { useEffect, useRef, useState } from 'react'
+
+const EVENT_DATE = '2026-12-19'
+const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T19:00:00+05:00`)
+const DOOR_TRANSITION_MS = 1100
+const IDLE_DELAY_MS = 4000
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+const SCROLL_INPUTS = ['touchstart', 'touchmove', 'wheel', 'mousedown', 'keydown']
+
+function useAutoScroll(enabled) {
+  const idleTimer = useRef(null)
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const motion = window.matchMedia(REDUCED_MOTION)
+    let scrollInterval
+
+    function stop() {
+      window.clearTimeout(idleTimer.current)
+      window.clearInterval(scrollInterval)
+    }
+
+    function atBottom() {
+      return (
+        Math.ceil(window.scrollY + window.innerHeight) >=
+        document.documentElement.scrollHeight
+      )
+    }
+
+    function schedule(delay) {
+      stop()
+
+      if (motion.matches || document.hidden) return
+
+      idleTimer.current = window.setTimeout(() => {
+        if (atBottom()) return
+
+        scrollInterval = window.setInterval(() => {
+          if (atBottom()) {
+            stop()
+            return
+          }
+
+          window.scrollBy(0, 2)
+        }, 20)
+      }, delay)
+    }
+
+    function onInteraction() {
+      schedule(IDLE_DELAY_MS)
+    }
+
+    const listenerOptions = { passive: true, capture: true }
+    for (const event of SCROLL_INPUTS) {
+      window.addEventListener(event, onInteraction, listenerOptions)
+    }
+    document.addEventListener('visibilitychange', onInteraction)
+    motion.addEventListener('change', onInteraction)
+    schedule(850)
+
+    return () => {
+      stop()
+      for (const event of SCROLL_INPUTS) {
+        window.removeEventListener(event, onInteraction, listenerOptions)
+      }
+      document.removeEventListener('visibilitychange', onInteraction)
+      motion.removeEventListener('change', onInteraction)
+    }
+  }, [enabled])
+}
+
+function Rosette({ className = '' }) {
+  return <span aria-hidden="true" className={`rosette ${className}`} />
+}
+
+function Ornament({ className = '' }) {
+  return (
+    <div className={`ornament ${className}`} aria-hidden="true">
+      <Rosette />
+    </div>
+  )
+}
+
+function Door({ side }) {
+  return (
+    <div className={`door door--${side}`} aria-hidden="true">
+      <div className="door__inlay">
+        <Rosette className="door__rosette door__rosette--upper" />
+        <Rosette className="door__rosette door__rosette--lower" />
+      </div>
+    </div>
+  )
+}
+
+function OpeningDoors({ opening, onOpen }) {
+  return (
+    <div
+      className={`doorway ${opening ? 'doorway--opening' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="doorway-title"
+    >
+      <Door side="left" />
+      <Door side="right" />
+      <div className="doorway__card">
+        <Ornament />
+        <h2 id="doorway-title" className="doorway__title">
+          <span>Takmeel-e-</span>
+          <span>Hifz-ul-Quran</span>
+        </h2>
+        <p className="doorway__names">Arham Rehan &amp; Aiza Zahid</p>
+        <button
+          type="button"
+          className="doorway__button"
+          onClick={onOpen}
+          disabled={opening}
+          autoFocus
+        >
+          Open invitation
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function OpeningVerse({ verseRef }) {
+  return (
+    <section
+      ref={verseRef}
+      tabIndex={-1}
+      className="hero px-4 pb-6 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8"
+      aria-label="Opening Quranic verse"
+    >
+      <div className="hero__frame mx-auto max-w-6xl px-4 pt-10 sm:px-10 sm:pt-14">
+        <Rosette className="hero__rosette" />
+        <figure className="mt-5 sm:mt-6">
+          <blockquote>
+            <p className="hero__arabic" lang="ar" dir="rtl">
+              وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا
+            </p>
+            <p className="hero__translation mt-2">
+              “And recite the Quran with measured recitation.”
+            </p>
+          </blockquote>
+          <figcaption className="label mt-3">Surah Al-Muzzammil 73:4</figcaption>
+        </figure>
+        <span className="hero__scroll-line" aria-hidden="true" />
+      </div>
+    </section>
+  )
+}
+
+function Invitation({ guest }) {
+  return (
+    <section
+      className="section-sand px-5 py-12 text-center sm:py-14"
+      aria-labelledby="honorees"
+    >
+      <div className="mx-auto max-w-5xl">
+        {guest && (
+          <p className="greeting mb-4">
+            Respected <bdi>{guest}</bdi>,
+          </p>
+        )}
+        <p className="label invitation-host">Mr. &amp; Mrs. Shahzad Alam</p>
+        <p className="label invitation-copy mx-auto mt-4 max-w-xl">
+          Cordially invite you to the Takmeel-e-Hifz-ul-Quran of their beloved grandchildren
+        </p>
+        <h1 id="honorees" className="honorees mt-7">
+          <span>Arham Rehan</span>{' '}
+          <span className="honorees__ampersand">&amp;</span>{' '}
+          <span>Aiza Zahid</span>
+        </h1>
+      </div>
+    </section>
+  )
+}
+
+function secondsUntilCelebration() {
+  return Math.max(0, Math.ceil((COUNTDOWN_TARGET - Date.now()) / 1000))
+}
+
+function Countdown() {
+  const [remaining, setRemaining] = useState(secondsUntilCelebration)
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      const seconds = secondsUntilCelebration()
+      setRemaining(seconds)
+      if (seconds === 0) window.clearInterval(interval)
+    }, 1000)
+
+    return () => window.clearInterval(interval)
+  }, [])
+
+  const parts = [
+    ['Days', Math.floor(remaining / 86400)],
+    ['Hours', Math.floor(remaining / 3600) % 24],
+    ['Minutes', Math.floor(remaining / 60) % 60],
+    ['Seconds', remaining % 60],
+  ]
+
+  return (
+    <section className="px-4 py-12 text-center sm:px-8 sm:py-14" aria-labelledby="event-date">
+      <Ornament className="mb-3" />
+      <h2 id="event-date" className="section-title">
+        <time dateTime={EVENT_DATE}>Saturday, 19th December 2026</time>
+      </h2>
+      <dl className="countdown mx-auto mt-6 grid max-w-lg grid-cols-4" aria-label="Countdown to the celebration">
+        {parts.map(([unit, value]) => (
+          <div className="countdown__arch" key={unit}>
+            <dt className="label countdown__label">{unit}</dt>
+            <dd>{String(value).padStart(2, '0')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function DetailCard({ label, children, symbol, arched = false }) {
+  return (
+    <div className={`detail-card ${arched ? 'detail-card--arched' : ''}`}>
+      <span className={`detail-icon detail-icon--${symbol}`} aria-hidden="true" />
+      <dt className="label">{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function EventDetails() {
+  return (
+    <>
+      <section className="section-sand px-5 py-12 text-center sm:py-14" aria-label="Time and venue">
+        <dl className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2 sm:gap-5">
+          <DetailCard label="Time" symbol="clock">To Be Announced (TBD)</DetailCard>
+          <DetailCard label="Venue" symbol="pin">To Be Announced (TBD)</DetailCard>
+        </dl>
+        <p className="detail-note mx-auto mt-5 max-w-lg">
+          Exact timing and venue location details will be updated soon.
+        </p>
+      </section>
+
+      <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code and punctuality">
+        <dl className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2 sm:gap-5">
+          <DetailCard label="Dress code" symbol="dress" arched>
+            To Be Announced (TBD)
+          </DetailCard>
+          <DetailCard label="Punctuality note" symbol="calendar" arched>
+            Schedule and arrival guidelines will be shared shortly.
+          </DetailCard>
+        </dl>
+      </section>
+    </>
+  )
+}
+
+function ClosingDua() {
+  return (
+    <section className="section-sand px-5 py-12 text-center sm:py-14" aria-label="Closing dua">
+      <div className="mx-auto max-w-3xl">
+        <Ornament className="mb-6" />
+        <p className="dua__english mx-auto max-w-2xl">
+          O Allah, make the Holy Quran the spring of their hearts, the light of their chests,
+          and grant Arham and Aiza steadfastness and barakah in preserving and practicing Your Word.
+        </p>
+        <p className="dua__urdu mx-auto mt-5 max-w-xl" lang="ur" dir="rtl">
+          اے اللہ! قرآنِ پاک کو ان کے دلوں کی بہار بنا دے اور انہیں اس پر عمل کرنے اور یاد رکھنے کی توفیق عطا فرما۔
+        </p>
+        <Ornament className="mt-7" />
+      </div>
+    </section>
+  )
+}
+
+function Contact() {
+  return (
+    <footer className="contact px-5 py-8 text-center">
+      <a
+        href="https://wa.me/923000000000"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-4"
+      >
+        Click here
+      </a>{' '}
+      to contact
+    </footer>
+  )
+}
+
+export default function App() {
+  const [doorState, setDoorState] = useState('closed')
+  const [autoScroll, setAutoScroll] = useState(true)
+  const verseRef = useRef(null)
+  const open = doorState === 'open'
+  const guest = new URLSearchParams(window.location.search).get('to')?.trim()
+
+  useAutoScroll(open && autoScroll)
+
+  useEffect(() => {
+    if (open) {
+      verseRef.current?.focus({ preventScroll: true })
+      return
+    }
+
+    document.body.classList.add('doors-closed')
+    return () => document.body.classList.remove('doors-closed')
+  }, [open])
+
+  useEffect(() => {
+    if (doorState !== 'opening') return
+
+    const timer = window.setTimeout(() => setDoorState('open'), DOOR_TRANSITION_MS)
+    return () => window.clearTimeout(timer)
+  }, [doorState])
+
+  function openInvitation() {
+    window.scrollTo(0, 0)
+    const reduceMotion = window.matchMedia(REDUCED_MOTION).matches
+    setDoorState(reduceMotion ? 'open' : 'opening')
+  }
+
+  const scrollAction = autoScroll ? 'Pause auto-scroll' : 'Resume auto-scroll'
+
+  return (
+    <>
+      <div inert={!open}>
+        <main>
+          <OpeningVerse verseRef={verseRef} />
+          <Invitation guest={guest} />
+          <Countdown />
+          <EventDetails />
+          <ClosingDua />
+        </main>
+        <Contact />
+        <button
+          className="scroll-control"
+          type="button"
+          aria-label={scrollAction}
+          title={scrollAction}
+          onClick={() => setAutoScroll(!autoScroll)}
+        >
+          <span className={autoScroll ? 'scroll-icon--pause' : 'scroll-icon--play'} aria-hidden="true" />
+        </button>
+      </div>
+
+      {!open && (
+        <OpeningDoors opening={doorState === 'opening'} onOpen={openInvitation} />
+      )}
+    </>
+  )
+}
