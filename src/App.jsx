@@ -42,8 +42,8 @@ function useAutoScroll(enabled) {
             return
           }
 
-          window.scrollBy(0, 2)
-        }, 20)
+          window.scrollBy(0, 1)
+        }, 25)
       }, delay)
     }
 
@@ -247,9 +247,6 @@ function EventDetails() {
           <DetailCard label="Dress code" symbol="dress" arched>
             To Be Announced (TBD)
           </DetailCard>
-          <DetailCard label="Punctuality note" symbol="calendar" arched>
-            Schedule and arrival guidelines will be shared shortly.
-          </DetailCard>
         </dl>
       </section>
     </>
@@ -276,16 +273,16 @@ function ClosingDua() {
 
 function Contact() {
   return (
-    <footer className="contact px-5 py-8 text-center">
+    <footer className="contact px-5 py-3 text-center">
       <a
-        href="https://wa.me/923000000000"
+        href="https://wa.me/923702542641"
         target="_blank"
         rel="noopener noreferrer"
         className="underline underline-offset-4"
       >
         Click here
       </a>{' '}
-      to contact
+      to make yours
     </footer>
   )
 }
