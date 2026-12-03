@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
+const HONOREE = 'Muhammad Arham Rehan'
 const EVENT_DATE = '2026-12-19'
-const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T19:00:00+05:00`)
+const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T22:00:00+05:00`)
 const DOOR_TRANSITION_MS = 1100
 const IDLE_DELAY_MS = 4000
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
@@ -109,7 +110,7 @@ function OpeningDoors({ opening, onOpen }) {
           <span>Takmeel-e-</span>
           <span>Hifz-ul-Quran</span>
         </h2>
-        <p className="doorway__names">Arham Rehan &amp; Aiza Zahid</p>
+        <p className="doorway__name">{HONOREE}</p>
         <button
           type="button"
           className="doorway__button"
@@ -154,8 +155,8 @@ function OpeningVerse({ verseRef }) {
 function Invitation({ guest }) {
   return (
     <section
-      className="section-sand px-5 py-12 text-center sm:py-14"
-      aria-labelledby="honorees"
+      className="section-ice px-5 py-12 text-center sm:py-14"
+      aria-labelledby="honoree"
     >
       <div className="mx-auto max-w-5xl">
         {guest && (
@@ -165,13 +166,9 @@ function Invitation({ guest }) {
         )}
         <p className="label invitation-host">Mr. &amp; Mrs. Shahzad Alam</p>
         <p className="label invitation-copy mx-auto mt-4 max-w-xl">
-          Cordially invite you to the Takmeel-e-Hifz-ul-Quran of their beloved grandchildren
+          Cordially invite you to the Takmeel-e-Hifz-ul-Quran of their beloved grandson
         </p>
-        <h1 id="honorees" className="honorees mt-7">
-          <span>Arham Rehan</span>{' '}
-          <span className="honorees__ampersand">&amp;</span>{' '}
-          <span>Aiza Zahid</span>
-        </h1>
+        <h1 id="honoree" className="honoree mt-7">{HONOREE}</h1>
       </div>
     </section>
   )
@@ -232,18 +229,24 @@ function DetailCard({ label, children, symbol, arched = false }) {
 function EventDetails() {
   return (
     <>
-      <section className="section-sand px-5 py-12 text-center sm:py-14" aria-label="Time and venue">
+      <section className="section-ice px-5 py-12 text-center sm:py-14" aria-label="Schedule and venue">
         <dl className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2 sm:gap-5">
-          <DetailCard label="Time" symbol="clock">To Be Announced (TBD)</DetailCard>
-          <DetailCard label="Venue" symbol="pin">To Be Announced (TBD)</DetailCard>
+          <DetailCard label="Schedule" symbol="clock">
+            <ul className="event-schedule" role="list">
+              <li><time dateTime="22:00">10:00 PM</time><span aria-hidden="true">—</span>Gathering</li>
+              <li><time dateTime="22:30">10:30 PM</time><span aria-hidden="true">—</span>Bayan</li>
+              <li><time dateTime="23:00">11:00 PM</time><span aria-hidden="true">—</span>Dinner</li>
+            </ul>
+          </DetailCard>
+          <DetailCard label="Venue" symbol="pin">
+            <p className="event-venue">Ibne Insha Park</p>
+            <p className="event-address">Allama Iqbal Town, North Nazimabad, Karachi</p>
+          </DetailCard>
         </dl>
-        <p className="detail-note mx-auto mt-5 max-w-lg">
-          Exact timing and venue location details will be updated soon.
-        </p>
       </section>
 
-      <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code and punctuality">
-        <dl className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2 sm:gap-5">
+      <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code">
+        <dl className="mx-auto grid max-w-sm">
           <DetailCard label="Dress code" symbol="dress" arched>
             To Be Announced (TBD)
           </DetailCard>
@@ -255,15 +258,15 @@ function EventDetails() {
 
 function ClosingDua() {
   return (
-    <section className="section-sand px-5 py-12 text-center sm:py-14" aria-label="Closing dua">
+    <section className="section-ice px-5 py-12 text-center sm:py-14" aria-label="Closing dua">
       <div className="mx-auto max-w-3xl">
         <Ornament className="mb-6" />
         <p className="dua__english mx-auto max-w-2xl">
-          O Allah, make the Holy Quran the spring of their hearts, the light of their chests,
-          and grant Arham and Aiza steadfastness and barakah in preserving and practicing Your Word.
+          O Allah, make the Holy Quran the spring of his heart, the light of his chest,
+          and grant Muhammad Arham steadfastness and barakah in preserving and practicing Your Word.
         </p>
         <p className="dua__urdu mx-auto mt-5 max-w-xl" lang="ur" dir="rtl">
-          اے اللہ! قرآنِ پاک کو ان کے دلوں کی بہار بنا دے اور انہیں اس پر عمل کرنے اور یاد رکھنے کی توفیق عطا فرما۔
+          اے اللہ! قرآنِ پاک کو اس کے دل کی بہار بنا دے اور اسے اس پر عمل کرنے اور یاد رکھنے کی توفیق عطا فرما۔
         </p>
         <Ornament className="mt-7" />
       </div>

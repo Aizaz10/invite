@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #faf8f5;
-  --color-sand: #f2ece1;
-  --color-ink: #2c2623;
-  --color-gold: #b58e46;
+  --color-paper: #ffffff;
+  --color-ice: #f2f8fc;
+  --color-ink: #1e293b;
+  --color-accent: #2b7bbb;
   --font-sans: "Montserrat", Arial, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
 }
@@ -14,9 +14,9 @@
   --script: "Great Vibes", "Cormorant Garamond", cursive;
   --arabic: "Amiri", Georgia, serif;
   --urdu: "Noto Nastaliq Urdu", "Amiri", serif;
-  --gold-dark: #785a29;
-  --door-paper: #f6eedc;
-  --door-line: #d8c297;
+  --accent-dark: #235f90;
+  --door-paper: #f2f8fc;
+  --line-soft: #bae0f7;
   --eight-point-star: polygon(
     50% 0%, 61% 23%, 85% 15%, 77% 39%, 100% 50%, 77% 61%, 85% 85%,
     61% 77%, 50% 100%, 39% 77%, 15% 85%, 23% 61%, 0% 50%, 23% 39%,
@@ -27,7 +27,7 @@
 body {
   margin: 0;
   min-width: 0;
-  background: var(--color-ivory);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-weight: 500;
@@ -41,7 +41,7 @@ body.doors-closed {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--gold-dark);
+  outline: 2px solid var(--accent-dark);
   outline-offset: 5px;
 }
 
@@ -58,8 +58,8 @@ button {
   text-transform: uppercase;
 }
 
-.section-sand {
-  background: var(--color-sand);
+.section-ice {
+  background: var(--color-ice);
 }
 
 .section-title {
@@ -71,13 +71,13 @@ button {
 }
 
 .rosette {
-  --rosette-fill: var(--color-ivory);
+  --rosette-fill: var(--color-paper);
   position: relative;
   display: inline-block;
   flex: none;
   width: 1.4rem;
   aspect-ratio: 1;
-  background-color: var(--color-gold);
+  background-color: var(--color-accent);
   clip-path: var(--eight-point-star);
 }
 
@@ -95,7 +95,7 @@ button {
 }
 
 .rosette::after {
-  background-color: var(--color-gold);
+  background-color: var(--color-accent);
   transform: scale(0.4);
 }
 
@@ -112,11 +112,11 @@ button {
   content: "";
   width: clamp(2.5rem, 12vw, 6.25rem);
   height: 1px;
-  background: var(--color-gold);
+  background: var(--color-accent);
 }
 
-.section-sand .rosette {
-  --rosette-fill: var(--color-sand);
+.section-ice .rosette {
+  --rosette-fill: var(--color-ice);
 }
 
 /* The entrance is formed from two independently sliding panels. */
@@ -136,11 +136,11 @@ button {
   inset-block: 0;
   width: 50%;
   overflow: hidden;
-  background-color: #eee3cd;
+  background-color: #e7f3fb;
   background-image:
-    repeating-linear-gradient(45deg, transparent 0 17px, #e1d0ae 17px 18px),
-    repeating-linear-gradient(-45deg, transparent 0 17px, #e1d0ae 17px 18px);
-  border: 1px solid var(--color-gold);
+    repeating-linear-gradient(45deg, transparent 0 17px, var(--line-soft) 17px 18px),
+    repeating-linear-gradient(-45deg, transparent 0 17px, var(--line-soft) 17px 18px);
+  border: 1px solid var(--color-accent);
   transition: transform 1050ms cubic-bezier(0.76, 0, 0.24, 1) 50ms;
 }
 
@@ -156,8 +156,8 @@ button {
   position: absolute;
   inset: clamp(0.45rem, 1.6vw, 1.5rem);
   content: "";
-  border: 1px solid var(--color-gold);
-  outline: 1px solid var(--door-line);
+  border: 1px solid var(--color-accent);
+  outline: 1px solid var(--line-soft);
   outline-offset: 5px;
 }
 
@@ -165,17 +165,17 @@ button {
   position: absolute;
   inset: clamp(1rem, 3.5vw, 3rem);
   overflow: hidden;
-  border: 1px solid var(--color-gold);
+  border: 1px solid var(--color-accent);
   border-radius: 50% 50% 0 0 / 18% 18% 0 0;
   background-color: var(--door-paper);
   background-image:
-    linear-gradient(45deg, transparent 47%, #e6d7b9 48% 51%, transparent 52%),
-    linear-gradient(-45deg, transparent 47%, #e6d7b9 48% 51%, transparent 52%),
-    linear-gradient(45deg, transparent 47%, #e6d7b9 48% 51%, transparent 52%),
-    linear-gradient(-45deg, transparent 47%, #e6d7b9 48% 51%, transparent 52%);
+    linear-gradient(45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%),
+    linear-gradient(45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%);
   background-size: 52px 52px;
   background-position: 0 0, 0 0, 26px 0, 26px 0;
-  box-shadow: inset 0 0 0 5px var(--door-paper), inset 0 0 0 6px var(--door-line);
+  box-shadow: inset 0 0 0 5px var(--door-paper), inset 0 0 0 6px var(--line-soft);
 }
 
 .door__rosette {
@@ -184,7 +184,7 @@ button {
   left: 50%;
   width: clamp(2.5rem, 9vw, 7rem);
   transform: translate(-50%, -50%);
-  background-color: #c7a970;
+  background-color: #3882b8;
 }
 
 .door__rosette--upper {
@@ -199,9 +199,9 @@ button {
   position: relative;
   width: min(100%, 29rem);
   padding: clamp(1.6rem, 6vw, 3.25rem) clamp(1.15rem, 5vw, 2.6rem);
-  border: 1px solid var(--color-gold);
-  background: var(--color-ivory);
-  box-shadow: 0 1.1rem 3rem #654b2533;
+  border: 1px solid var(--color-accent);
+  background: var(--color-paper);
+  box-shadow: 0 1.1rem 3rem #1e293b26;
   text-align: center;
   transition: opacity 210ms ease, transform 260ms ease;
 }
@@ -210,7 +210,7 @@ button {
   position: absolute;
   inset: 6px;
   content: "";
-  border: 1px solid var(--door-line);
+  border: 1px solid var(--line-soft);
   pointer-events: none;
 }
 
@@ -227,13 +227,13 @@ button {
   display: block;
 }
 
-.doorway__names {
+.doorway__name {
   margin-top: 1.3rem;
   font-family: var(--font-serif);
   font-size: clamp(1.25rem, 4.6vw, 1.65rem);
   font-style: italic;
   font-weight: 600;
-  color: var(--gold-dark);
+  color: var(--accent-dark);
 }
 
 .doorway__button {
@@ -243,7 +243,7 @@ button {
   padding: 0.75rem 1.4rem;
   border: 1px solid var(--color-ink);
   background: var(--color-ink);
-  color: var(--color-ivory);
+  color: var(--color-paper);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -252,7 +252,7 @@ button {
 }
 
 .doorway__button:hover {
-  background: var(--color-ivory);
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 
@@ -275,7 +275,7 @@ button {
 }
 
 .hero__frame {
-  --corner: linear-gradient(var(--color-gold), var(--color-gold));
+  --corner: linear-gradient(var(--color-accent), var(--color-accent));
   --corner-size: clamp(1.3rem, 5vw, 3rem);
   background:
     var(--corner) left top / var(--corner-size) 1px,
@@ -314,11 +314,11 @@ button {
   width: 1px;
   height: 2.6rem;
   margin: 1.65rem auto 0;
-  background: var(--color-gold);
+  background: var(--color-accent);
 }
 
 .greeting {
-  color: var(--color-gold);
+  color: var(--color-accent);
   font-family: var(--font-serif);
   font-size: clamp(1.65rem, 4vw, 2.4rem);
   font-style: italic;
@@ -353,35 +353,14 @@ body:not(.doors-closed) .greeting {
   text-wrap: balance;
 }
 
-.honorees {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  color: var(--color-gold);
+.honoree {
+  padding-inline: 0.12em;
+  color: var(--color-accent);
   font-family: var(--script);
-  font-size: clamp(3.25rem, 10.5vw, 5.8rem);
+  font-size: clamp(3.2rem, 9vw, 5.8rem);
   font-weight: 400;
-  line-height: 1.07;
-}
-
-.honorees__ampersand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-  font-family: var(--font-serif);
-  font-size: 0.48em;
-  font-style: italic;
-  line-height: 1;
-}
-
-.honorees__ampersand::before,
-.honorees__ampersand::after {
-  content: "";
-  width: 1.75rem;
-  height: 1px;
-  background: currentColor;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 .countdown {
@@ -402,7 +381,7 @@ body:not(.doors-closed) .greeting {
   align-items: center;
   justify-content: center;
   padding: 0.9rem 0.12rem 0.55rem;
-  background: var(--color-gold);
+  background: var(--color-accent);
   clip-path: var(--arch);
 }
 
@@ -422,7 +401,7 @@ body:not(.doors-closed) .greeting {
   z-index: -1;
   inset: 1px;
   content: "";
-  background: var(--color-ivory);
+  background: var(--color-paper);
   clip-path: var(--arch);
 }
 
@@ -447,8 +426,8 @@ body:not(.doors-closed) .greeting {
   justify-items: center;
   gap: 0.55rem;
   padding: 1.2rem 0.9rem 1.15rem;
-  border: 1px solid var(--color-gold);
-  outline: 1px solid var(--door-line);
+  border: 1px solid var(--color-accent);
+  outline: 1px solid var(--line-soft);
   outline-offset: -5px;
 }
 
@@ -472,8 +451,8 @@ body:not(.doors-closed) .greeting {
   width: 1.15rem;
   height: 1.15rem;
   margin-bottom: 0.15rem;
-  border: 1px solid var(--color-gold);
-  color: var(--color-gold);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
 }
 
 .detail-icon::before {
@@ -520,23 +499,45 @@ body:not(.doors-closed) .greeting {
   border: 1px solid currentColor;
 }
 
-.detail-icon--calendar {
-  height: 0.99rem;
-  margin-top: 0.14rem;
+.event-schedule {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: start;
 }
 
-.detail-icon--calendar::before {
-  inset: 3px 0 auto;
-  border-top: 1px solid currentColor;
+.event-schedule li {
+  display: grid;
+  grid-template-columns: max-content auto 1fr;
+  align-items: baseline;
+  gap: 0.5em;
+  padding-block: 0.35rem;
 }
 
-.detail-note {
-  font-family: var(--font-serif);
-  font-size: clamp(1.15rem, 2.8vw, 1.4rem);
-  font-style: italic;
+.event-schedule li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.event-schedule time {
+  color: var(--accent-dark);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  line-height: 1.4;
-  text-wrap: balance;
+  white-space: nowrap;
+}
+
+.event-venue {
+  font-weight: 700;
+}
+
+.event-address {
+  max-width: 27ch;
+  margin: 0.4rem auto 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .dua__english {
@@ -556,14 +557,14 @@ body:not(.doors-closed) .greeting {
 }
 
 .contact {
-  color: var(--color-gold);
+  color: var(--color-accent);
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 700;
 }
 
 .contact a:hover {
-  color: var(--gold-dark);
+  color: var(--accent-dark);
 }
 
 .scroll-control {
@@ -575,15 +576,15 @@ body:not(.doors-closed) .greeting {
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid var(--color-gold);
+  border: 1px solid var(--color-accent);
   border-radius: 50%;
-  background: var(--color-ivory);
-  color: var(--gold-dark);
-  box-shadow: 0 0.15rem 0.75rem #654b2514;
+  background: var(--color-paper);
+  color: var(--accent-dark);
+  box-shadow: 0 0.15rem 0.75rem #1e293b14;
 }
 
 .scroll-control:hover {
-  background: var(--color-sand);
+  background: var(--color-ice);
 }
 
 .scroll-icon--pause {
@@ -600,24 +601,6 @@ body:not(.doors-closed) .greeting {
   border-left: 0.63rem solid currentColor;
 }
 
-@media (min-width: 48rem) {
-  .honorees {
-    flex-direction: row;
-    gap: clamp(1rem, 2.5vw, 2rem);
-    font-size: clamp(4.4rem, 8vw, 5.8rem);
-  }
-
-  .honorees__ampersand {
-    flex-direction: column;
-    gap: 0.2em;
-  }
-
-  .honorees__ampersand::before,
-  .honorees__ampersand::after {
-    width: 0.3em;
-  }
-}
-
 @media (max-height: 34rem) {
   .doorway__card {
     padding-block: 1.35rem;
@@ -627,7 +610,7 @@ body:not(.doors-closed) .greeting {
     font-size: clamp(2rem, 11vh, 3.4rem);
   }
 
-  .doorway__names,
+  .doorway__name,
   .doorway__button {
     margin-top: 0.75rem;
   }
