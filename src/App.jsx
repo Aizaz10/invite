@@ -241,6 +241,15 @@ function EventDetails() {
           <DetailCard label="Venue" symbol="pin">
             <p className="event-venue">Ibne Insha Park</p>
             <p className="event-address">Allama Iqbal Town, North Nazimabad, Karachi</p>
+            <a
+              className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-accent bg-paper px-3 py-2 font-sans text-sm font-semibold text-(--accent-dark) underline-offset-4 hover:bg-ice hover:underline"
+              href="https://www.google.com/maps/search/?api=1&query=Ibne+Insha+Park+Allama+Iqbal+Town+North+Nazimabad+Karachi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="detail-icon detail-icon--pin m-0! shrink-0" aria-hidden="true" />
+              Open in Google Maps
+            </a>
           </DetailCard>
         </dl>
       </section>
@@ -248,7 +257,10 @@ function EventDetails() {
       <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code">
         <dl className="mx-auto grid max-w-sm">
           <DetailCard label="Dress code" symbol="dress" arched>
-            To Be Announced (TBD)
+            <ul className="space-y-1 text-left font-sans text-base leading-relaxed" role="list">
+              <li><strong className="font-semibold">Men:</strong> Off-white</li>
+              <li><strong className="font-semibold">Women:</strong> Dark</li>
+            </ul>
           </DetailCard>
         </dl>
       </section>
