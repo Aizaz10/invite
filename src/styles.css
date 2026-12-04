@@ -221,7 +221,7 @@ button {
   margin-top: 1rem;
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: clamp(2.65rem, 8vw, 4.5rem);
+  font-size: clamp(2.28rem, 6.9vw, 3.875rem);
   line-height: 0.86;
   letter-spacing: -0.043em;
 }
@@ -271,6 +271,10 @@ button {
 
 .doorway--opening .door--right {
   transform: translateX(102%);
+}
+
+.hero {
+  color: var(--color-navy);
 }
 
 .hero:focus {
@@ -619,7 +623,7 @@ body:not(.doors-closed) .greeting {
   }
 
   .doorway__title {
-    font-size: clamp(2rem, 11vh, 3.4rem);
+    font-size: clamp(1.72rem, 9.5vh, 2.925rem);
   }
 
   .doorway__name,

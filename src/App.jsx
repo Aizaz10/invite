@@ -82,9 +82,11 @@ function useScrollControlPosition(open, controlRef) {
       if (walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode)
     }
 
-    const protectedAreas = control.parentElement.querySelectorAll('main a, footer')
+    const protectedAreas = control.parentElement.querySelectorAll(
+      '.countdown, .detail-card:has(.event-schedule), main a, footer',
+    )
     const range = document.createRange()
-    const clearance = 6
+    const clearance = 8
     let lift = 0
     let frame = 0
 
@@ -201,7 +203,7 @@ function OpeningVerse({ verseRef }) {
     <section
       ref={verseRef}
       tabIndex={-1}
-      className="hero px-4 pb-6 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8"
+      className="hero section-ivory px-4 pb-6 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8"
       aria-label="Opening Quranic verse"
     >
       <div className="hero__frame mx-auto max-w-6xl px-4 pt-10 sm:px-10 sm:pt-14">
@@ -315,7 +317,7 @@ function EventDetails() {
             <p className="event-venue">Ibne Insha Park</p>
             <p className="event-address">Allama Iqbal Town, North Nazimabad, Karachi</p>
             <a
-              className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-antique-gold bg-navy px-3 py-2 font-sans text-sm font-semibold text-gold underline-offset-4 hover:bg-ivory hover:text-ink hover:underline"
+              className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-gold bg-navy px-4 py-2 font-sans text-base font-semibold text-gold underline-offset-4 hover:bg-ivory hover:text-ink hover:underline"
               href="https://www.google.com/maps/search/?api=1&query=Ibne+Insha+Park+Allama+Iqbal+Town+North+Nazimabad+Karachi"
               target="_blank"
               rel="noopener noreferrer"
@@ -330,7 +332,7 @@ function EventDetails() {
       <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code">
         <dl className="mx-auto grid max-w-sm">
           <DetailCard label="Dress code" symbol="dress" arched>
-            <ul className="space-y-1 text-left font-sans text-lg leading-relaxed" role="list">
+            <ul className="space-y-2 text-left font-sans text-lg leading-relaxed" role="list">
               <li><strong className="font-semibold">Men:</strong> Off-white</li>
               <li><strong className="font-semibold">Women:</strong> Dark</li>
             </ul>
