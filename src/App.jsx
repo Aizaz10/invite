@@ -82,10 +82,12 @@ function useScrollControlPosition(open, controlRef) {
       if (walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode)
     }
 
-    const protectedAreas = control.parentElement.querySelectorAll(
-      '.countdown, .detail-card:has(.event-schedule), main a, footer',
+    const protectedAreas = control.parentElement.querySelectorAll('main a, footer')
+    const preferredAreas = control.parentElement.querySelectorAll(
+      '.countdown, .detail-card:has(.event-schedule), .dua__urdu',
     )
     const range = document.createRange()
+    const viewport = window.visualViewport
     const clearance = 8
     let lift = 0
     let frame = 0
@@ -95,28 +97,44 @@ function useScrollControlPosition(open, controlRef) {
       const { left, right, bottom, height } = control.getBoundingClientRect()
       if (!height) return
 
+      const style = getComputedStyle(control)
+      const viewportTop = viewport?.offsetTop ?? 0
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight)
+      const safeTop = parseFloat(style.getPropertyValue('--safe-top')) || 0
       const restingBottom = bottom + lift
+      const availableBottom = Math.min(restingBottom, viewportBottom - parseFloat(style.bottom))
+      const minimumBottom = viewportTop + safeTop + clearance + height
       const bounds = Array.from(protectedAreas, (area) => area.getBoundingClientRect())
       for (const node of textNodes) {
         range.selectNodeContents(node)
         bounds.push(...range.getClientRects())
       }
 
-      // Find the lowest gap in the button's column that can fit the control.
-      const obstacles = bounds
-        .filter((rect) => (
-          rect.right > left - clearance && rect.left < right + clearance &&
-          rect.bottom > 0 && rect.top < restingBottom + clearance
-        ))
-        .sort((first, second) => second.bottom - first.bottom)
-      let clearBottom = restingBottom
-      for (const rect of obstacles) {
-        if (rect.bottom + clearance <= clearBottom - height) break
-        clearBottom = Math.min(clearBottom, rect.top - clearance)
+      function findClearBottom(areas) {
+        const obstacles = areas
+          .filter((rect) => (
+            rect.right > left - clearance && rect.left < right + clearance &&
+            rect.bottom > viewportTop && rect.top < availableBottom + clearance
+          ))
+          .sort((first, second) => second.bottom - first.bottom)
+        let clearBottom = availableBottom
+        for (const rect of obstacles) {
+          if (rect.bottom + clearance <= clearBottom - height) break
+          clearBottom = Math.min(clearBottom, rect.top - clearance)
+        }
+        return clearBottom
       }
 
-      const safeTop = parseFloat(getComputedStyle(control).getPropertyValue('--safe-top')) || 0
-      const nextLift = Math.max(0, restingBottom - Math.max(clearBottom, safeTop + height + clearance))
+      // Prefer a gap outside the full text and card blocks.
+      const blockBounds = Array.from(preferredAreas, (area) => area.getBoundingClientRect())
+      let clearBottom = findClearBottom([...bounds, ...blockBounds])
+      if (clearBottom < minimumBottom) {
+        clearBottom = findClearBottom(bounds)
+      }
+
+      // A short visual viewport may have no room for a floating control.
+      control.style.visibility = clearBottom < minimumBottom ? 'hidden' : ''
+      const nextLift = restingBottom - Math.max(clearBottom, minimumBottom)
       if (nextLift !== lift) {
         lift = nextLift
         control.style.translate = `0 ${-lift}px`
@@ -130,14 +148,19 @@ function useScrollControlPosition(open, controlRef) {
     positionControl()
     window.addEventListener('scroll', schedulePosition, { passive: true })
     window.addEventListener('resize', schedulePosition)
+    viewport?.addEventListener('resize', schedulePosition)
+    viewport?.addEventListener('scroll', schedulePosition)
     document.fonts.addEventListener('loadingdone', schedulePosition)
 
     return () => {
       window.cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedulePosition)
       window.removeEventListener('resize', schedulePosition)
+      viewport?.removeEventListener('resize', schedulePosition)
+      viewport?.removeEventListener('scroll', schedulePosition)
       document.fonts.removeEventListener('loadingdone', schedulePosition)
       control.style.removeProperty('translate')
+      control.style.removeProperty('visibility')
     }
   }, [open, controlRef])
 }
@@ -317,7 +340,7 @@ function EventDetails() {
             <p className="event-venue">Ibne Insha Park</p>
             <p className="event-address">Allama Iqbal Town, North Nazimabad, Karachi</p>
             <a
-              className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-gold bg-navy px-4 py-2 font-sans text-base font-semibold text-gold underline-offset-4 hover:bg-ivory hover:text-ink hover:underline"
+              className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-gold bg-navy px-4 py-2 font-sans text-base font-semibold text-gold underline-offset-4 hover:border-antique-gold hover:bg-ivory hover:text-ink hover:underline"
               href="https://www.google.com/maps/search/?api=1&query=Ibne+Insha+Park+Allama+Iqbal+Town+North+Nazimabad+Karachi"
               target="_blank"
               rel="noopener noreferrer"

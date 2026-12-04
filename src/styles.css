@@ -2,7 +2,7 @@
 
 @theme {
   --color-navy: #061537;
-  --color-gold: #E8BC50;
+  --color-gold: #D4B478;
   --color-ivory: #F8F1DF;
   --color-ink: #071331;
   --color-antique-gold: #B58A24;
@@ -17,7 +17,7 @@
   --urdu: "Noto Nastaliq Urdu", "Amiri", serif;
   --trim: var(--color-gold);
   --focus-ring: var(--color-gold);
-  --line-soft: color-mix(in srgb, var(--color-antique-gold) 42%, transparent);
+  --line-soft: color-mix(in srgb, var(--color-gold) 42%, transparent);
   --eight-point-star: polygon(
     50% 0%, 61% 23%, 85% 15%, 77% 39%, 100% 50%, 77% 61%, 85% 85%,
     61% 77%, 50% 100%, 39% 77%, 15% 85%, 23% 61%, 0% 50%, 23% 39%,
@@ -61,6 +61,7 @@ button {
 
 .section-ivory {
   --trim: var(--color-antique-gold);
+  --line-soft: color-mix(in srgb, var(--color-antique-gold) 42%, transparent);
   --focus-ring: var(--color-ink);
   background: var(--color-ivory);
   color: var(--color-ink);
@@ -599,6 +600,7 @@ body:not(.doors-closed) .greeting {
 }
 
 .scroll-control:hover {
+  border-color: var(--color-antique-gold);
   background: var(--color-ivory);
   color: var(--color-ink);
 }
