@@ -71,6 +71,75 @@ function useAutoScroll(enabled) {
   }, [enabled])
 }
 
+function useScrollControlPosition(open, controlRef) {
+  useEffect(() => {
+    if (!open) return
+
+    const control = controlRef.current
+    const walker = document.createTreeWalker(control.parentElement, NodeFilter.SHOW_TEXT)
+    const textNodes = []
+    while (walker.nextNode()) {
+      if (walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode)
+    }
+
+    const protectedAreas = control.parentElement.querySelectorAll('main a, footer')
+    const range = document.createRange()
+    const clearance = 6
+    let lift = 0
+    let frame = 0
+
+    function positionControl() {
+      frame = 0
+      const { left, right, bottom, height } = control.getBoundingClientRect()
+      if (!height) return
+
+      const restingBottom = bottom + lift
+      const bounds = Array.from(protectedAreas, (area) => area.getBoundingClientRect())
+      for (const node of textNodes) {
+        range.selectNodeContents(node)
+        bounds.push(...range.getClientRects())
+      }
+
+      // Find the lowest gap in the button's column that can fit the control.
+      const obstacles = bounds
+        .filter((rect) => (
+          rect.right > left - clearance && rect.left < right + clearance &&
+          rect.bottom > 0 && rect.top < restingBottom + clearance
+        ))
+        .sort((first, second) => second.bottom - first.bottom)
+      let clearBottom = restingBottom
+      for (const rect of obstacles) {
+        if (rect.bottom + clearance <= clearBottom - height) break
+        clearBottom = Math.min(clearBottom, rect.top - clearance)
+      }
+
+      const safeTop = parseFloat(getComputedStyle(control).getPropertyValue('--safe-top')) || 0
+      const nextLift = Math.max(0, restingBottom - Math.max(clearBottom, safeTop + height + clearance))
+      if (nextLift !== lift) {
+        lift = nextLift
+        control.style.translate = `0 ${-lift}px`
+      }
+    }
+
+    function schedulePosition() {
+      if (!frame) frame = window.requestAnimationFrame(positionControl)
+    }
+
+    positionControl()
+    window.addEventListener('scroll', schedulePosition, { passive: true })
+    window.addEventListener('resize', schedulePosition)
+    document.fonts.addEventListener('loadingdone', schedulePosition)
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedulePosition)
+      window.removeEventListener('resize', schedulePosition)
+      document.fonts.removeEventListener('loadingdone', schedulePosition)
+      control.style.removeProperty('translate')
+    }
+  }, [open, controlRef])
+}
+
 function Rosette({ className = '' }) {
   return <span aria-hidden="true" className={`rosette ${className}`} />
 }
@@ -110,7 +179,9 @@ function OpeningDoors({ opening, onOpen }) {
           <span>Takmeel-e-</span>
           <span>Hifz-ul-Quran</span>
         </h2>
-        <p className="doorway__name">{HONOREE.join(' ')}</p>
+        <p className="doorway__name">
+          {HONOREE[0]}<br />{' '}{HONOREE[1]}
+        </p>
         <button
           type="button"
           className="doorway__button"
@@ -155,7 +226,7 @@ function OpeningVerse({ verseRef }) {
 function Invitation({ guest }) {
   return (
     <section
-      className="section-ivory px-5 py-12 text-center sm:py-14"
+      className="px-5 py-12 text-center sm:py-14"
       aria-labelledby="honoree"
     >
       <div className="mx-auto max-w-5xl">
@@ -201,7 +272,7 @@ function Countdown() {
   ]
 
   return (
-    <section className="px-4 py-12 text-center sm:px-8 sm:py-14" aria-labelledby="event-date">
+    <section className="section-ivory px-4 py-12 text-center sm:px-8 sm:py-14" aria-labelledby="event-date">
       <Ornament className="mb-3" />
       <h2 id="event-date" className="section-title">
         <time dateTime={EVENT_DATE}>Saturday, 19th December 2026</time>
@@ -259,7 +330,7 @@ function EventDetails() {
       <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code">
         <dl className="mx-auto grid max-w-sm">
           <DetailCard label="Dress code" symbol="dress" arched>
-            <ul className="space-y-1 text-left font-sans text-base leading-relaxed" role="list">
+            <ul className="space-y-1 text-left font-sans text-lg leading-relaxed" role="list">
               <li><strong className="font-semibold">Men:</strong> Off-white</li>
               <li><strong className="font-semibold">Women:</strong> Dark</li>
             </ul>
@@ -308,10 +379,12 @@ export default function App() {
   const [doorState, setDoorState] = useState('closed')
   const [autoScroll, setAutoScroll] = useState(true)
   const verseRef = useRef(null)
+  const scrollControlRef = useRef(null)
   const open = doorState === 'open'
   const guest = new URLSearchParams(window.location.search).get('to')?.trim()
 
   useAutoScroll(open && autoScroll)
+  useScrollControlPosition(open, scrollControlRef)
 
   useEffect(() => {
     if (open) {
@@ -350,6 +423,7 @@ export default function App() {
         </main>
         <Contact />
         <button
+          ref={scrollControlRef}
           className="scroll-control"
           type="button"
           aria-label={scrollAction}
