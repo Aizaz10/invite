@@ -237,7 +237,7 @@ function Invitation({ guest }) {
             Respected <bdi>{guest}</bdi>,
           </p>
         )}
-        <p className="label invitation-host">Mr. &amp; Mrs. Shahzad Alam</p>
+        <p className="label invitation-host">Mr. &amp; Mrs. Shahzada Alam</p>
         <p className="label invitation-copy mx-auto mt-4 max-w-xl">
           Cordially invite you to the Takmeel-e-Hifz-ul-Quran of their beloved grandson
         </p>
