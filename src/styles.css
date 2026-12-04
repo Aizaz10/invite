@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #ffffff;
-  --color-ice: #f2f8fc;
-  --color-ink: #1e293b;
-  --color-accent: #2b7bbb;
+  --color-navy: #061537;
+  --color-gold: #E8BC50;
+  --color-ivory: #F8F1DF;
+  --color-ink: #071331;
+  --color-antique-gold: #B58A24;
   --font-sans: "Montserrat", Arial, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
 }
 
 :root {
   color-scheme: light;
-  --script: "Great Vibes", "Cormorant Garamond", cursive;
+  --script: "Dancing Script", "Cormorant Garamond", cursive;
   --arabic: "Amiri", Georgia, serif;
   --urdu: "Noto Nastaliq Urdu", "Amiri", serif;
-  --accent-dark: #235f90;
-  --door-paper: #f2f8fc;
-  --line-soft: #bae0f7;
+  --trim: var(--color-gold);
+  --focus-ring: var(--color-gold);
+  --line-soft: color-mix(in srgb, var(--color-antique-gold) 42%, transparent);
   --eight-point-star: polygon(
     50% 0%, 61% 23%, 85% 15%, 77% 39%, 100% 50%, 77% 61%, 85% 85%,
     61% 77%, 50% 100%, 39% 77%, 15% 85%, 23% 61%, 0% 50%, 23% 39%,
@@ -27,8 +28,8 @@
 body {
   margin: 0;
   min-width: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-navy);
+  color: var(--color-gold);
   font-family: var(--font-sans);
   font-weight: 500;
   -webkit-font-smoothing: antialiased;
@@ -41,7 +42,7 @@ body.doors-closed {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent-dark);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 5px;
 }
 
@@ -58,8 +59,11 @@ button {
   text-transform: uppercase;
 }
 
-.section-ice {
-  background: var(--color-ice);
+.section-ivory {
+  --trim: var(--color-antique-gold);
+  --focus-ring: var(--color-ink);
+  background: var(--color-ivory);
+  color: var(--color-ink);
 }
 
 .section-title {
@@ -71,13 +75,13 @@ button {
 }
 
 .rosette {
-  --rosette-fill: var(--color-paper);
+  --rosette-fill: var(--color-navy);
   position: relative;
   display: inline-block;
   flex: none;
   width: 1.4rem;
   aspect-ratio: 1;
-  background-color: var(--color-accent);
+  background-color: var(--trim);
   clip-path: var(--eight-point-star);
 }
 
@@ -95,7 +99,7 @@ button {
 }
 
 .rosette::after {
-  background-color: var(--color-accent);
+  background-color: var(--trim);
   transform: scale(0.4);
 }
 
@@ -112,11 +116,11 @@ button {
   content: "";
   width: clamp(2.5rem, 12vw, 6.25rem);
   height: 1px;
-  background: var(--color-accent);
+  background: var(--trim);
 }
 
-.section-ice .rosette {
-  --rosette-fill: var(--color-ice);
+.section-ivory .rosette {
+  --rosette-fill: var(--color-ivory);
 }
 
 /* The entrance is formed from two independently sliding panels. */
@@ -136,11 +140,11 @@ button {
   inset-block: 0;
   width: 50%;
   overflow: hidden;
-  background-color: #e7f3fb;
+  background-color: var(--color-navy);
   background-image:
     repeating-linear-gradient(45deg, transparent 0 17px, var(--line-soft) 17px 18px),
     repeating-linear-gradient(-45deg, transparent 0 17px, var(--line-soft) 17px 18px);
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--trim);
   transition: transform 1050ms cubic-bezier(0.76, 0, 0.24, 1) 50ms;
 }
 
@@ -156,7 +160,7 @@ button {
   position: absolute;
   inset: clamp(0.45rem, 1.6vw, 1.5rem);
   content: "";
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--trim);
   outline: 1px solid var(--line-soft);
   outline-offset: 5px;
 }
@@ -165,26 +169,25 @@ button {
   position: absolute;
   inset: clamp(1rem, 3.5vw, 3rem);
   overflow: hidden;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--trim);
   border-radius: 50% 50% 0 0 / 18% 18% 0 0;
-  background-color: var(--door-paper);
+  background-color: var(--color-ink);
   background-image:
-    linear-gradient(45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%),
-    linear-gradient(-45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%),
-    linear-gradient(45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%),
-    linear-gradient(-45deg, transparent 47%, #d4ebfa 48% 51%, transparent 52%);
+    linear-gradient(45deg, transparent 47%, var(--line-soft) 48% 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 47%, var(--line-soft) 48% 51%, transparent 52%),
+    linear-gradient(45deg, transparent 47%, var(--line-soft) 48% 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 47%, var(--line-soft) 48% 51%, transparent 52%);
   background-size: 52px 52px;
   background-position: 0 0, 0 0, 26px 0, 26px 0;
-  box-shadow: inset 0 0 0 5px var(--door-paper), inset 0 0 0 6px var(--line-soft);
+  box-shadow: inset 0 0 0 5px var(--color-ink), inset 0 0 0 6px var(--line-soft);
 }
 
 .door__rosette {
-  --rosette-fill: var(--door-paper);
+  --rosette-fill: var(--color-ink);
   position: absolute;
   left: 50%;
   width: clamp(2.5rem, 9vw, 7rem);
   transform: translate(-50%, -50%);
-  background-color: #3882b8;
 }
 
 .door__rosette--upper {
@@ -199,9 +202,9 @@ button {
   position: relative;
   width: min(100%, 29rem);
   padding: clamp(1.6rem, 6vw, 3.25rem) clamp(1.15rem, 5vw, 2.6rem);
-  border: 1px solid var(--color-accent);
-  background: var(--color-paper);
-  box-shadow: 0 1.1rem 3rem #1e293b26;
+  border: 1px solid var(--trim);
+  background: var(--color-navy);
+  box-shadow: 0 1.1rem 3rem color-mix(in srgb, var(--color-ink) 15%, transparent);
   text-align: center;
   transition: opacity 210ms ease, transform 260ms ease;
 }
@@ -229,11 +232,9 @@ button {
 
 .doorway__name {
   margin-top: 1.3rem;
-  font-family: var(--font-serif);
+  font-family: var(--script);
   font-size: clamp(1.25rem, 4.6vw, 1.65rem);
-  font-style: italic;
   font-weight: 600;
-  color: var(--accent-dark);
 }
 
 .doorway__button {
@@ -241,9 +242,9 @@ button {
   margin-top: 1.5rem;
   min-height: 3rem;
   padding: 0.75rem 1.4rem;
-  border: 1px solid var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
+  border: 1px solid var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-ink);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -252,8 +253,8 @@ button {
 }
 
 .doorway__button:hover {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-navy);
+  color: var(--color-gold);
 }
 
 .doorway--opening .doorway__card {
@@ -275,7 +276,7 @@ button {
 }
 
 .hero__frame {
-  --corner: linear-gradient(var(--color-accent), var(--color-accent));
+  --corner: linear-gradient(var(--trim), var(--trim));
   --corner-size: clamp(1.3rem, 5vw, 3rem);
   background:
     var(--corner) left top / var(--corner-size) 1px,
@@ -314,11 +315,10 @@ button {
   width: 1px;
   height: 2.6rem;
   margin: 1.65rem auto 0;
-  background: var(--color-accent);
+  background: var(--trim);
 }
 
 .greeting {
-  color: var(--color-accent);
   font-family: var(--font-serif);
   font-size: clamp(1.65rem, 4vw, 2.4rem);
   font-style: italic;
@@ -355,10 +355,9 @@ body:not(.doors-closed) .greeting {
 
 .honoree {
   padding-inline: 0.12em;
-  color: var(--color-accent);
   font-family: var(--script);
   font-size: clamp(3.2rem, 9vw, 5.8rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -381,7 +380,7 @@ body:not(.doors-closed) .greeting {
   align-items: center;
   justify-content: center;
   padding: 0.9rem 0.12rem 0.55rem;
-  background: var(--color-accent);
+  background: var(--trim);
   clip-path: var(--arch);
 }
 
@@ -401,7 +400,7 @@ body:not(.doors-closed) .greeting {
   z-index: -1;
   inset: 1px;
   content: "";
-  background: var(--color-paper);
+  background: var(--color-navy);
   clip-path: var(--arch);
 }
 
@@ -426,7 +425,7 @@ body:not(.doors-closed) .greeting {
   justify-items: center;
   gap: 0.55rem;
   padding: 1.2rem 0.9rem 1.15rem;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--trim);
   outline: 1px solid var(--line-soft);
   outline-offset: -5px;
 }
@@ -451,8 +450,8 @@ body:not(.doors-closed) .greeting {
   width: 1.15rem;
   height: 1.15rem;
   margin-bottom: 0.15rem;
-  border: 1px solid var(--color-accent);
-  color: var(--color-accent);
+  border: 1px solid currentColor;
+  color: var(--trim);
 }
 
 .detail-icon::before {
@@ -521,7 +520,6 @@ body:not(.doors-closed) .greeting {
 }
 
 .event-schedule time {
-  color: var(--accent-dark);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
@@ -557,14 +555,13 @@ body:not(.doors-closed) .greeting {
 }
 
 .contact {
-  color: var(--color-accent);
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 700;
 }
 
 .contact a:hover {
-  color: var(--accent-dark);
+  color: var(--color-ivory);
 }
 
 .scroll-control {
@@ -576,15 +573,16 @@ body:not(.doors-closed) .greeting {
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--trim);
   border-radius: 50%;
-  background: var(--color-paper);
-  color: var(--accent-dark);
-  box-shadow: 0 0.15rem 0.75rem #1e293b14;
+  background: var(--color-navy);
+  color: var(--color-gold);
+  box-shadow: 0 0.15rem 0.75rem color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
 .scroll-control:hover {
-  background: var(--color-ice);
+  background: var(--color-ivory);
+  color: var(--color-ink);
 }
 
 .scroll-icon--pause {

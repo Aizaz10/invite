@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const HONOREE = 'Muhammad Arham Rehan'
+const HONOREE = ['Muhammad', 'Arham Rehan']
 const EVENT_DATE = '2026-12-19'
 const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T22:00:00+05:00`)
 const DOOR_TRANSITION_MS = 1100
@@ -110,7 +110,7 @@ function OpeningDoors({ opening, onOpen }) {
           <span>Takmeel-e-</span>
           <span>Hifz-ul-Quran</span>
         </h2>
-        <p className="doorway__name">{HONOREE}</p>
+        <p className="doorway__name">{HONOREE.join(' ')}</p>
         <button
           type="button"
           className="doorway__button"
@@ -155,7 +155,7 @@ function OpeningVerse({ verseRef }) {
 function Invitation({ guest }) {
   return (
     <section
-      className="section-ice px-5 py-12 text-center sm:py-14"
+      className="section-ivory px-5 py-12 text-center sm:py-14"
       aria-labelledby="honoree"
     >
       <div className="mx-auto max-w-5xl">
@@ -168,7 +168,9 @@ function Invitation({ guest }) {
         <p className="label invitation-copy mx-auto mt-4 max-w-xl">
           Cordially invite you to the Takmeel-e-Hifz-ul-Quran of their beloved grandson
         </p>
-        <h1 id="honoree" className="honoree mt-7">{HONOREE}</h1>
+        <h1 id="honoree" className="honoree mt-7">
+          {HONOREE[0]}<br />{' '}{HONOREE[1]}
+        </h1>
       </div>
     </section>
   )
@@ -229,7 +231,7 @@ function DetailCard({ label, children, symbol, arched = false }) {
 function EventDetails() {
   return (
     <>
-      <section className="section-ice px-5 py-12 text-center sm:py-14" aria-label="Schedule and venue">
+      <section className="section-ivory px-5 py-12 text-center sm:py-14" aria-label="Schedule and venue">
         <dl className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2 sm:gap-5">
           <DetailCard label="Schedule" symbol="clock">
             <ul className="event-schedule" role="list">
@@ -242,12 +244,12 @@ function EventDetails() {
             <p className="event-venue">Ibne Insha Park</p>
             <p className="event-address">Allama Iqbal Town, North Nazimabad, Karachi</p>
             <a
-              className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-accent bg-paper px-3 py-2 font-sans text-sm font-semibold text-(--accent-dark) underline-offset-4 hover:bg-ice hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-antique-gold bg-navy px-3 py-2 font-sans text-sm font-semibold text-gold underline-offset-4 hover:bg-ivory hover:text-ink hover:underline"
               href="https://www.google.com/maps/search/?api=1&query=Ibne+Insha+Park+Allama+Iqbal+Town+North+Nazimabad+Karachi"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className="detail-icon detail-icon--pin m-0! shrink-0" aria-hidden="true" />
+              <span className="detail-icon detail-icon--pin m-0! shrink-0 text-inherit!" aria-hidden="true" />
               Open in Google Maps
             </a>
           </DetailCard>
@@ -270,7 +272,7 @@ function EventDetails() {
 
 function ClosingDua() {
   return (
-    <section className="section-ice px-5 py-12 text-center sm:py-14" aria-label="Closing dua">
+    <section className="section-ivory px-5 py-12 text-center sm:py-14" aria-label="Closing dua">
       <div className="mx-auto max-w-3xl">
         <Ornament className="mb-6" />
         <p className="dua__english mx-auto max-w-2xl">
