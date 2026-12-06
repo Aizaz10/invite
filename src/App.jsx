@@ -1,12 +1,74 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const HONOREE = ['Muhammad', 'Arham Rehan']
 const EVENT_DATE = '2026-12-19'
 const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T22:00:00+05:00`)
-const DOOR_TRANSITION_MS = 1100
+const DOOR_TRANSITION_MS = 1500
 const IDLE_DELAY_MS = 4000
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const SCROLL_INPUTS = ['touchstart', 'touchmove', 'wheel', 'mousedown', 'keydown']
+
+function useViewportReveals(contentRef, started) {
+  useLayoutEffect(() => {
+    if (!started || !window.IntersectionObserver) return
+
+    const motion = window.matchMedia(REDUCED_MOTION)
+    if (motion.matches) return
+
+    const content = contentRef.current
+    // Observe each item so slow scrolling reveals it while it is on screen.
+    const selector = '[data-reveal], [data-reveal-item]'
+    const items = content.querySelectorAll(selector)
+
+    let observer
+    try {
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+
+          const item = entry.target
+          if (item.dataset.revealState === 'waiting') {
+            item.dataset.revealState = 'entered'
+          }
+          observer.unobserve(item)
+        }
+      }, { rootMargin: '0px 0px -16px 0px' })
+
+      for (const item of items) observer.observe(item)
+    } catch {
+      observer?.disconnect()
+      return
+    }
+
+    for (const item of items) item.dataset.revealState = 'waiting'
+
+    function revealOnFocus(event) {
+      const item = event.target.closest(selector)
+      if (!item) return
+
+      item.removeAttribute('data-reveal-state')
+      observer.unobserve(item)
+    }
+
+    function clearReveals() {
+      observer.disconnect()
+      for (const item of items) item.removeAttribute('data-reveal-state')
+    }
+
+    function onMotionChange() {
+      if (motion.matches) clearReveals()
+    }
+
+    content.addEventListener('focusin', revealOnFocus)
+    motion.addEventListener('change', onMotionChange)
+
+    return () => {
+      clearReveals()
+      content.removeEventListener('focusin', revealOnFocus)
+      motion.removeEventListener('change', onMotionChange)
+    }
+  }, [contentRef, started])
+}
 
 function useAutoScroll(enabled) {
   const idleTimer = useRef(null)
@@ -169,17 +231,17 @@ function Rosette({ className = '' }) {
   return <span aria-hidden="true" className={`rosette ${className}`} />
 }
 
-function Ornament({ className = '' }) {
+function Ornament({ className = '', reveal = false }) {
   return (
-    <div className={`ornament ${className}`} aria-hidden="true">
+    <div className={`ornament ${className}`} data-reveal={reveal ? 'divider' : undefined} aria-hidden="true">
       <Rosette />
     </div>
   )
 }
 
-function Door({ side }) {
+function Door({ side, onTransitionEnd }) {
   return (
-    <div className={`door door--${side}`} aria-hidden="true">
+    <div className={`door door--${side}`} aria-hidden="true" onTransitionEnd={onTransitionEnd}>
       <div className="door__inlay">
         <Rosette className="door__rosette door__rosette--upper" />
         <Rosette className="door__rosette door__rosette--lower" />
@@ -188,21 +250,27 @@ function Door({ side }) {
   )
 }
 
-function OpeningDoors({ opening, onOpen }) {
+function OpeningDoors({ opening, onOpen, onOpened }) {
+  function onDoorTransitionEnd(event) {
+    if (opening && event.target === event.currentTarget && event.propertyName === 'transform') {
+      onOpened()
+    }
+  }
+
   return (
     <div
       className={`doorway ${opening ? 'doorway--opening' : ''}`}
+      style={{ '--door-duration': DOOR_TRANSITION_MS + 'ms' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="doorway-title"
     >
       <Door side="left" />
-      <Door side="right" />
+      <Door side="right" onTransitionEnd={onDoorTransitionEnd} />
       <div className="doorway__card">
         <Ornament />
         <h2 id="doorway-title" className="doorway__title">
-          <span>Takmeel-e-</span>
-          <span>Hifz-ul-Quran</span>
+          <span>Takmeel-</span><span>ul-Quran</span>
         </h2>
         <p className="doorway__name">
           {HONOREE[0]}<br />{' '}{HONOREE[1]}
@@ -229,7 +297,7 @@ function OpeningVerse({ verseRef }) {
       className="hero section-ivory px-4 pb-6 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8"
       aria-label="Opening Quranic verse"
     >
-      <div className="hero__frame mx-auto max-w-6xl px-4 pt-10 sm:px-10 sm:pt-14">
+      <div className="hero__frame mx-auto max-w-6xl px-4 pt-10 sm:px-10 sm:pt-14" data-reveal="verse">
         <Rosette className="hero__rosette" />
         <figure className="mt-5 sm:mt-6">
           <blockquote>
@@ -256,15 +324,15 @@ function Invitation({ guest }) {
     >
       <div className="mx-auto max-w-5xl">
         {guest && (
-          <p className="greeting mb-4">
+          <p className="greeting mb-4" data-reveal-item="">
             Respected <bdi>{guest}</bdi>,
           </p>
         )}
-        <p className="label invitation-host">Mr. &amp; Mrs. Shahzada Alam</p>
-        <p className="label invitation-copy mx-auto mt-4 max-w-xl">
-          Cordially invite you to the Takmeel-e-Hifz-ul-Quran of their beloved grandson
+        <p className="label invitation-host" data-reveal-item="">Mr. &amp; Mrs. Shahzada Alam</p>
+        <p className="label invitation-copy mx-auto mt-4 max-w-xl" data-reveal-item="">
+          Cordially invite you to the Takmeel-ul-Quran of their beloved grandson
         </p>
-        <h1 id="honoree" className="honoree mt-7">
+        <h1 id="honoree" className="honoree mt-7" data-reveal-item="">
           {HONOREE[0]}<br />{' '}{HONOREE[1]}
         </h1>
       </div>
@@ -298,13 +366,13 @@ function Countdown() {
 
   return (
     <section className="section-ivory px-4 py-12 text-center sm:px-8 sm:py-14" aria-labelledby="event-date">
-      <Ornament className="mb-3" />
-      <h2 id="event-date" className="section-title">
+      <Ornament className="mb-3" reveal />
+      <h2 id="event-date" className="section-title" data-reveal="up">
         <time dateTime={EVENT_DATE}>Saturday, 19th December 2026</time>
       </h2>
       <dl className="countdown mx-auto mt-6 grid max-w-lg grid-cols-4" aria-label="Countdown to the celebration">
         {parts.map(([unit, value]) => (
-          <div className="countdown__arch" key={unit}>
+          <div className="countdown__arch" key={unit} data-reveal-item="">
             <dt className="label countdown__label">{unit}</dt>
             <dd>{String(value).padStart(2, '0')}</dd>
           </div>
@@ -314,11 +382,11 @@ function Countdown() {
   )
 }
 
-function DetailCard({ label, children, symbol, arched = false }) {
+function DetailCard({ label, children, symbol, arched = false, stagger = false }) {
   return (
-    <div className={`detail-card ${arched ? 'detail-card--arched' : ''}`}>
-      <span className={`detail-icon detail-icon--${symbol}`} aria-hidden="true" />
-      <dt className="label">{label}</dt>
+    <div className={`detail-card ${arched ? 'detail-card--arched' : ''}`} data-reveal={stagger ? undefined : 'up'}>
+      <span className={`detail-icon detail-icon--${symbol}`} aria-hidden="true" data-reveal-item={stagger ? '' : undefined} />
+      <dt className="label" data-reveal-item={stagger ? '' : undefined}>{label}</dt>
       <dd>{children}</dd>
     </div>
   )
@@ -329,11 +397,11 @@ function EventDetails() {
     <>
       <section className="section-ivory px-5 py-12 text-center sm:py-14" aria-label="Schedule and venue">
         <dl className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2 sm:gap-5">
-          <DetailCard label="Schedule" symbol="clock">
+          <DetailCard label="Schedule" symbol="clock" stagger>
             <ul className="event-schedule" role="list">
-              <li><time dateTime="22:00">10:00 PM</time><span aria-hidden="true">—</span>Gathering</li>
-              <li><time dateTime="22:30">10:30 PM</time><span aria-hidden="true">—</span>Bayan</li>
-              <li><time dateTime="23:00">11:00 PM</time><span aria-hidden="true">—</span>Dinner</li>
+              <li data-reveal-item=""><time dateTime="22:00">10:00 PM</time><span aria-hidden="true">—</span>Gathering</li>
+              <li data-reveal-item=""><time dateTime="22:30">10:30 PM</time><span aria-hidden="true">—</span>Bayan</li>
+              <li data-reveal-item=""><time dateTime="23:00">11:00 PM</time><span aria-hidden="true">—</span>Dinner</li>
             </ul>
           </DetailCard>
           <DetailCard label="Venue" symbol="pin">
@@ -354,10 +422,10 @@ function EventDetails() {
 
       <section className="px-5 py-12 text-center sm:py-14" aria-label="Dress code">
         <dl className="mx-auto grid max-w-sm">
-          <DetailCard label="Dress code" symbol="dress" arched>
+          <DetailCard label="Dress code" symbol="dress" stagger arched>
             <ul className="space-y-2 text-left font-sans text-lg leading-relaxed" role="list">
-              <li><strong className="font-semibold">Men:</strong> Off-white</li>
-              <li><strong className="font-semibold">Women:</strong> Dark</li>
+              <li data-reveal-item=""><strong className="font-semibold">Men:</strong> Off-white</li>
+              <li data-reveal-item=""><strong className="font-semibold">Women:</strong> Dark</li>
             </ul>
           </DetailCard>
         </dl>
@@ -370,15 +438,15 @@ function ClosingDua() {
   return (
     <section className="section-ivory px-5 py-12 text-center sm:py-14" aria-label="Closing dua">
       <div className="mx-auto max-w-3xl">
-        <Ornament className="mb-6" />
-        <p className="dua__english mx-auto max-w-2xl">
+        <Ornament className="mb-6" reveal />
+        <p className="dua__english mx-auto max-w-2xl" data-reveal="fade">
           O Allah, make the Holy Quran the spring of his heart, the light of his chest,
           and grant Muhammad Arham steadfastness and barakah in preserving and practicing Your Word.
         </p>
-        <p className="dua__urdu mx-auto mt-5 max-w-xl" lang="ur" dir="rtl">
+        <p className="dua__urdu mx-auto mt-5 max-w-xl" lang="ur" dir="rtl" data-reveal="fade">
           اے اللہ! قرآنِ پاک کو اس کے دل کی بہار بنا دے اور اسے اس پر عمل کرنے اور یاد رکھنے کی توفیق عطا فرما۔
         </p>
-        <Ornament className="mt-7" />
+        <Ornament className="mt-7" reveal />
       </div>
     </section>
   )
@@ -386,7 +454,7 @@ function ClosingDua() {
 
 function Contact() {
   return (
-    <footer className="contact px-5 py-3 text-center">
+    <footer className="contact px-5 py-3 text-center" data-reveal="fade">
       <a
         href="https://wa.me/923702542641"
         target="_blank"
@@ -403,11 +471,13 @@ function Contact() {
 export default function App() {
   const [doorState, setDoorState] = useState('closed')
   const [autoScroll, setAutoScroll] = useState(true)
+  const contentRef = useRef(null)
   const verseRef = useRef(null)
   const scrollControlRef = useRef(null)
   const open = doorState === 'open'
   const guest = new URLSearchParams(window.location.search).get('to')?.trim()
 
+  useViewportReveals(contentRef, doorState !== 'closed')
   useAutoScroll(open && autoScroll)
   useScrollControlPosition(open, scrollControlRef)
 
@@ -424,8 +494,18 @@ export default function App() {
   useEffect(() => {
     if (doorState !== 'opening') return
 
-    const timer = window.setTimeout(() => setDoorState('open'), DOOR_TRANSITION_MS)
-    return () => window.clearTimeout(timer)
+    const motion = window.matchMedia(REDUCED_MOTION)
+    function finishIfReduced() {
+      if (motion.matches) setDoorState('open')
+    }
+
+    const fallback = window.setTimeout(() => setDoorState('open'), DOOR_TRANSITION_MS + 100)
+    motion.addEventListener('change', finishIfReduced)
+    finishIfReduced()
+    return () => {
+      window.clearTimeout(fallback)
+      motion.removeEventListener('change', finishIfReduced)
+    }
   }, [doorState])
 
   function openInvitation() {
@@ -438,7 +518,7 @@ export default function App() {
 
   return (
     <>
-      <div inert={!open}>
+      <div ref={contentRef} inert={!open}>
         <main>
           <OpeningVerse verseRef={verseRef} />
           <Invitation guest={guest} />
@@ -453,14 +533,18 @@ export default function App() {
           type="button"
           aria-label={scrollAction}
           title={scrollAction}
-          onClick={() => setAutoScroll(!autoScroll)}
+          onClick={() => setAutoScroll((enabled) => !enabled)}
         >
           <span className={autoScroll ? 'scroll-icon--pause' : 'scroll-icon--play'} aria-hidden="true" />
         </button>
       </div>
 
       {!open && (
-        <OpeningDoors opening={doorState === 'opening'} onOpen={openInvitation} />
+        <OpeningDoors
+          opening={doorState === 'opening'}
+          onOpen={openInvitation}
+          onOpened={() => setDoorState('open')}
+        />
       )}
     </>
   )

@@ -25,6 +25,10 @@
   );
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   min-width: 0;
@@ -146,7 +150,7 @@ button {
     repeating-linear-gradient(45deg, transparent 0 17px, var(--line-soft) 17px 18px),
     repeating-linear-gradient(-45deg, transparent 0 17px, var(--line-soft) 17px 18px);
   border: 1px solid var(--trim);
-  transition: transform 1050ms cubic-bezier(0.76, 0, 0.24, 1) 50ms;
+  transition: transform var(--door-duration) cubic-bezier(0.44, 0, 0.22, 1);
 }
 
 .door--left {
@@ -207,7 +211,7 @@ button {
   background: var(--color-navy);
   box-shadow: 0 1.1rem 3rem color-mix(in srgb, var(--color-ink) 15%, transparent);
   text-align: center;
-  transition: opacity 210ms ease, transform 260ms ease;
+  transition: opacity 380ms ease-out, transform 440ms ease-out;
 }
 
 .doorway__card::before {
@@ -332,21 +336,6 @@ button {
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
-}
-
-body:not(.doors-closed) .greeting {
-  animation: reveal 650ms ease-out both;
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(0.35rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .invitation-host {
@@ -599,6 +588,10 @@ body:not(.doors-closed) .greeting {
   box-shadow: 0 0.15rem 0.75rem color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
+[inert] .scroll-control {
+  visibility: hidden;
+}
+
 .scroll-control:hover {
   border-color: var(--color-antique-gold);
   background: var(--color-ivory);
@@ -652,15 +645,133 @@ body:not(.doors-closed) .greeting {
   }
 }
 
+@keyframes invitation-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-distance, 16px);
+  }
+}
+
+@keyframes divider-expand {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .door__rosette,
+  .doorway__card > * {
+    --reveal-distance: 12px;
+    animation: invitation-enter var(--reveal-duration, 650ms) ease-out var(--reveal-delay, 0ms) backwards;
+  }
+
+  .door__rosette--lower {
+    --reveal-delay: 120ms;
+  }
+
+  .doorway__card .ornament {
+    --reveal-delay: 240ms;
+  }
+
+  .doorway__title {
+    --reveal-delay: 360ms;
+  }
+
+  .doorway__name {
+    --reveal-delay: 480ms;
+    --reveal-duration: 850ms;
+  }
+
+  .doorway__button {
+    --reveal-delay: 600ms;
+  }
+
+  [data-reveal-state="waiting"],
+  [inert] [data-reveal-state="entered"]:not([data-reveal="verse"]) {
+    opacity: 0;
+  }
+
+  [data-reveal-state="entered"] {
+    animation: invitation-enter var(--reveal-duration, 700ms) ease-out var(--reveal-delay, 0ms) backwards;
+  }
+
+  [inert] [data-reveal-state="entered"]:not([data-reveal="verse"]) {
+    animation: none;
+  }
+
+  [data-reveal="verse"],
+  [data-reveal="fade"],
+  [data-reveal="divider"] {
+    --reveal-distance: 0px;
+  }
+
+  [data-reveal="verse"] {
+    --reveal-duration: 950ms;
+    --reveal-delay: 240ms;
+  }
+
+  .honoree[data-reveal-item],
+  .dua__english,
+  .dua__urdu {
+    --reveal-duration: 1000ms;
+  }
+
+  .honoree[data-reveal-item] {
+    --reveal-distance: 20px;
+  }
+
+  [data-reveal="divider"]::before,
+  .doorway__card .ornament::before {
+    transform-origin: right center;
+  }
+
+  [data-reveal="divider"]::after,
+  .doorway__card .ornament::after {
+    transform-origin: left center;
+  }
+
+  [data-reveal="divider"][data-reveal-state="entered"]::before,
+  [data-reveal="divider"][data-reveal-state="entered"]::after,
+  .doorway__card .ornament::before,
+  .doorway__card .ornament::after {
+    animation: divider-expand 850ms ease-out var(--reveal-delay, 0ms) backwards;
+  }
+
+  [inert] [data-reveal="divider"][data-reveal-state="entered"]::before,
+  [inert] [data-reveal="divider"][data-reveal-state="entered"]::after {
+    animation: none;
+  }
+
+  [data-reveal-item]:nth-child(2) {
+    --reveal-delay: 120ms;
+  }
+
+  [data-reveal-item]:nth-child(3) {
+    --reveal-delay: 240ms;
+  }
+
+  [data-reveal-item]:nth-child(4) {
+    --reveal-delay: 360ms;
+  }
+
+  .detail-card li[data-reveal-item] {
+    --reveal-delay: 240ms;
+  }
+
+  .detail-card li[data-reveal-item]:nth-child(2) {
+    --reveal-delay: 360ms;
+  }
+
+  .detail-card li[data-reveal-item]:nth-child(3) {
+    --reveal-delay: 480ms;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .door,
   .doorway__card,
   .doorway__button {
     transition: none;
-  }
-
-  body:not(.doors-closed) .greeting {
-    animation: none;
   }
 
   .scroll-control {
