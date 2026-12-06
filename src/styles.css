@@ -17,6 +17,10 @@
   --urdu: "Noto Nastaliq Urdu", "Amiri", serif;
   --trim: var(--color-gold);
   --focus-ring: var(--color-gold);
+  --scroll-control-size: 2.75rem;
+  --scroll-control-gap: 0.75rem;
+  --scroll-control-bottom: calc(var(--scroll-control-gap) + env(safe-area-inset-bottom, 0px));
+  --scroll-control-clearance: calc(var(--scroll-control-size) + var(--scroll-control-bottom) + 0.5rem);
   --line-soft: color-mix(in srgb, var(--color-gold) 42%, transparent);
   --eight-point-star: polygon(
     50% 0%, 61% 23%, 85% 15%, 77% 39%, 100% 50%, 77% 61%, 85% 85%,
@@ -572,14 +576,13 @@ button {
 }
 
 .scroll-control {
-  --safe-top: env(safe-area-inset-top, 0px);
   position: fixed;
   z-index: 2;
-  right: calc(0.75rem + env(safe-area-inset-right, 0px));
-  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  right: calc(var(--scroll-control-gap) + env(safe-area-inset-right, 0px));
+  bottom: var(--scroll-control-bottom);
   display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--scroll-control-size);
+  height: var(--scroll-control-size);
   place-items: center;
   border: 1px solid var(--trim);
   border-radius: 50%;
@@ -659,6 +662,14 @@ button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-padding-bottom: var(--scroll-control-clearance);
+  }
+
+  .contact {
+    padding-bottom: var(--scroll-control-clearance);
+  }
+
   .door__rosette,
   .doorway__card > * {
     --reveal-distance: 12px;

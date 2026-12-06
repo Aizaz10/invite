@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const HONOREE = ['Muhammad', 'Arham Rehan']
+const CEREMONY = 'Takmeel-e-Hifz-ul-Quran'
 const EVENT_DATE = '2026-12-19'
 const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T22:00:00+05:00`)
 const DOOR_TRANSITION_MS = 1500
@@ -133,100 +134,6 @@ function useAutoScroll(enabled) {
   }, [enabled])
 }
 
-function useScrollControlPosition(open, controlRef) {
-  useEffect(() => {
-    if (!open) return
-
-    const control = controlRef.current
-    const walker = document.createTreeWalker(control.parentElement, NodeFilter.SHOW_TEXT)
-    const textNodes = []
-    while (walker.nextNode()) {
-      if (walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode)
-    }
-
-    const protectedAreas = control.parentElement.querySelectorAll('main a, footer')
-    const preferredAreas = control.parentElement.querySelectorAll(
-      '.countdown, .detail-card:has(.event-schedule), .dua__urdu',
-    )
-    const range = document.createRange()
-    const viewport = window.visualViewport
-    const clearance = 8
-    let lift = 0
-    let frame = 0
-
-    function positionControl() {
-      frame = 0
-      const { left, right, bottom, height } = control.getBoundingClientRect()
-      if (!height) return
-
-      const style = getComputedStyle(control)
-      const viewportTop = viewport?.offsetTop ?? 0
-      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight)
-      const safeTop = parseFloat(style.getPropertyValue('--safe-top')) || 0
-      const restingBottom = bottom + lift
-      const availableBottom = Math.min(restingBottom, viewportBottom - parseFloat(style.bottom))
-      const minimumBottom = viewportTop + safeTop + clearance + height
-      const bounds = Array.from(protectedAreas, (area) => area.getBoundingClientRect())
-      for (const node of textNodes) {
-        range.selectNodeContents(node)
-        bounds.push(...range.getClientRects())
-      }
-
-      function findClearBottom(areas) {
-        const obstacles = areas
-          .filter((rect) => (
-            rect.right > left - clearance && rect.left < right + clearance &&
-            rect.bottom > viewportTop && rect.top < availableBottom + clearance
-          ))
-          .sort((first, second) => second.bottom - first.bottom)
-        let clearBottom = availableBottom
-        for (const rect of obstacles) {
-          if (rect.bottom + clearance <= clearBottom - height) break
-          clearBottom = Math.min(clearBottom, rect.top - clearance)
-        }
-        return clearBottom
-      }
-
-      // Prefer a gap outside the full text and card blocks.
-      const blockBounds = Array.from(preferredAreas, (area) => area.getBoundingClientRect())
-      let clearBottom = findClearBottom([...bounds, ...blockBounds])
-      if (clearBottom < minimumBottom) {
-        clearBottom = findClearBottom(bounds)
-      }
-
-      // A short visual viewport may have no room for a floating control.
-      control.style.visibility = clearBottom < minimumBottom ? 'hidden' : ''
-      const nextLift = restingBottom - Math.max(clearBottom, minimumBottom)
-      if (nextLift !== lift) {
-        lift = nextLift
-        control.style.translate = `0 ${-lift}px`
-      }
-    }
-
-    function schedulePosition() {
-      if (!frame) frame = window.requestAnimationFrame(positionControl)
-    }
-
-    positionControl()
-    window.addEventListener('scroll', schedulePosition, { passive: true })
-    window.addEventListener('resize', schedulePosition)
-    viewport?.addEventListener('resize', schedulePosition)
-    viewport?.addEventListener('scroll', schedulePosition)
-    document.fonts.addEventListener('loadingdone', schedulePosition)
-
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedulePosition)
-      window.removeEventListener('resize', schedulePosition)
-      viewport?.removeEventListener('resize', schedulePosition)
-      viewport?.removeEventListener('scroll', schedulePosition)
-      document.fonts.removeEventListener('loadingdone', schedulePosition)
-      control.style.removeProperty('translate')
-      control.style.removeProperty('visibility')
-    }
-  }, [open, controlRef])
-}
-
 function Rosette({ className = '' }) {
   return <span aria-hidden="true" className={`rosette ${className}`} />
 }
@@ -269,8 +176,8 @@ function OpeningDoors({ opening, onOpen, onOpened }) {
       <Door side="right" onTransitionEnd={onDoorTransitionEnd} />
       <div className="doorway__card">
         <Ornament />
-        <h2 id="doorway-title" className="doorway__title">
-          <span>Takmeel-</span><span>ul-Quran</span>
+        <h2 id="doorway-title" className="doorway__title" aria-label={CEREMONY}>
+          <span>Takmeel-e-</span><span>Hifz-ul-Quran</span>
         </h2>
         <p className="doorway__name">
           {HONOREE[0]}<br />{' '}{HONOREE[1]}
@@ -330,7 +237,7 @@ function Invitation({ guest }) {
         )}
         <p className="label invitation-host" data-reveal-item="">Mr. &amp; Mrs. Shahzada Alam</p>
         <p className="label invitation-copy mx-auto mt-4 max-w-xl" data-reveal-item="">
-          Cordially invite you to the Takmeel-ul-Quran of their beloved grandson
+          Cordially invite you to the {CEREMONY} of their beloved grandson
         </p>
         <h1 id="honoree" className="honoree mt-7" data-reveal-item="">
           {HONOREE[0]}<br />{' '}{HONOREE[1]}
@@ -473,13 +380,11 @@ export default function App() {
   const [autoScroll, setAutoScroll] = useState(true)
   const contentRef = useRef(null)
   const verseRef = useRef(null)
-  const scrollControlRef = useRef(null)
   const open = doorState === 'open'
   const guest = new URLSearchParams(window.location.search).get('to')?.trim()
 
   useViewportReveals(contentRef, doorState !== 'closed')
   useAutoScroll(open && autoScroll)
-  useScrollControlPosition(open, scrollControlRef)
 
   useEffect(() => {
     if (open) {
@@ -528,7 +433,6 @@ export default function App() {
         </main>
         <Contact />
         <button
-          ref={scrollControlRef}
           className="scroll-control"
           type="button"
           aria-label={scrollAction}
