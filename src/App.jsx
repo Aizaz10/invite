@@ -7,7 +7,9 @@ const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T22:00:00+05:00`)
 const DOOR_TRANSITION_MS = 1500
 const IDLE_DELAY_MS = 4000
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+const NARROW_LAYOUT = '(max-width: 47.999rem)'
 const SCROLL_INPUTS = ['touchstart', 'touchmove', 'wheel', 'mousedown', 'keydown']
+const RECITATION_URL = `${import.meta.env.BASE_URL}audio/surah-al-hashr-ayah-21-preview.mp3`
 
 function useViewportReveals(contentRef, started) {
   useLayoutEffect(() => {
@@ -71,13 +73,14 @@ function useViewportReveals(contentRef, started) {
   }, [contentRef, started])
 }
 
-function useAutoScroll(enabled) {
+function useAutoScroll(contentRef, enabled) {
   const idleTimer = useRef(null)
 
   useEffect(() => {
     if (!enabled) return
 
     const motion = window.matchMedia(REDUCED_MOTION)
+    const narrowLayout = window.matchMedia(NARROW_LAYOUT)
     let scrollInterval
 
     function stop() {
@@ -85,11 +88,12 @@ function useAutoScroll(enabled) {
       window.clearInterval(scrollInterval)
     }
 
-    function atBottom() {
-      return (
-        Math.ceil(window.scrollY + window.innerHeight) >=
-        document.documentElement.scrollHeight
-      )
+    function scrollArea() {
+      return narrowLayout.matches ? contentRef.current : document.scrollingElement
+    }
+
+    function atBottom(area) {
+      return Math.ceil(area.scrollTop + area.clientHeight) >= area.scrollHeight
     }
 
     function schedule(delay) {
@@ -98,20 +102,25 @@ function useAutoScroll(enabled) {
       if (motion.matches || document.hidden) return
 
       idleTimer.current = window.setTimeout(() => {
-        if (atBottom()) return
+        if (atBottom(scrollArea())) return
 
         scrollInterval = window.setInterval(() => {
-          if (atBottom()) {
+          const area = scrollArea()
+          if (atBottom(area)) {
             stop()
             return
           }
 
-          window.scrollBy(0, 1)
+          area.scrollTop += 1
         }, 25)
       }, delay)
     }
 
-    function onInteraction() {
+    function onInteraction(event) {
+      const activatesButton = event.type === 'mousedown' || event.type === 'touchstart' ||
+        (event.type === 'keydown' && ['Enter', ' '].includes(event.key))
+      if (activatesButton && event.target?.closest?.('.audio-control')) return
+
       schedule(IDLE_DELAY_MS)
     }
 
@@ -121,6 +130,7 @@ function useAutoScroll(enabled) {
     }
     document.addEventListener('visibilitychange', onInteraction)
     motion.addEventListener('change', onInteraction)
+    narrowLayout.addEventListener('change', onInteraction)
     schedule(850)
 
     return () => {
@@ -130,8 +140,9 @@ function useAutoScroll(enabled) {
       }
       document.removeEventListener('visibilitychange', onInteraction)
       motion.removeEventListener('change', onInteraction)
+      narrowLayout.removeEventListener('change', onInteraction)
     }
-  }, [enabled])
+  }, [contentRef, enabled])
 }
 
 function Rosette({ className = '' }) {
@@ -207,15 +218,19 @@ function OpeningVerse({ verseRef }) {
       <div className="hero__frame mx-auto max-w-6xl px-4 pt-10 sm:px-10 sm:pt-14" data-reveal="verse">
         <Rosette className="hero__rosette" />
         <figure className="mt-5 sm:mt-6">
+          <p className="hero__bismillah" lang="ar" dir="rtl">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </p>
           <blockquote>
             <p className="hero__arabic" lang="ar" dir="rtl">
-              وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا
+              لَوْ أَنزَلْنَا هَٰذَا الْقُرْآنَ عَلَىٰ جَبَلٍ لَّرَأَيْتَهُ خَاشِعًا مُّتَصَدِّعًا مِّنْ خَشْيَةِ <span className="whitespace-nowrap">اللَّهِ ۚ</span> وَتِلْكَ الْأَمْثَالُ نَضْرِبُهَا لِلنَّاسِ لَعَلَّهُمْ يَتَفَكَّرُونَ
             </p>
             <p className="hero__translation mt-2">
-              “And recite the Quran with measured recitation.”
+              Had We sent down this Quran upon a mountain, you would have seen it humbled and splitting
+              apart out of fear of Allah. Such are the examples We present to people so that they may reflect.
             </p>
           </blockquote>
-          <figcaption className="label mt-3">Surah Al-Muzzammil 73:4</figcaption>
+          <figcaption className="label mt-3">SURAH AL-HASHR — 59:21</figcaption>
         </figure>
         <span className="hero__scroll-line" aria-hidden="true" />
       </div>
@@ -378,13 +393,15 @@ function Contact() {
 export default function App() {
   const [doorState, setDoorState] = useState('closed')
   const [autoScroll, setAutoScroll] = useState(true)
+  const [recitation, setRecitation] = useState('idle')
   const contentRef = useRef(null)
   const verseRef = useRef(null)
+  const audioRef = useRef(null)
   const open = doorState === 'open'
   const guest = new URLSearchParams(window.location.search).get('to')?.trim()
 
   useViewportReveals(contentRef, doorState !== 'closed')
-  useAutoScroll(open && autoScroll)
+  useAutoScroll(contentRef, open && autoScroll)
 
   useEffect(() => {
     if (open) {
@@ -413,17 +430,50 @@ export default function App() {
     }
   }, [doorState])
 
+  function playRecitation() {
+    const audio = audioRef.current
+    if (audio.error) audio.load()
+
+    audio.play().catch((error) => {
+      if (error.name !== 'AbortError') setRecitation('error')
+    })
+  }
+
+  function toggleRecitation() {
+    const audio = audioRef.current
+    if (audio.paused || audio.ended) {
+      playRecitation()
+    } else {
+      audio.pause()
+    }
+  }
+
+  function handleRecitationPause({ currentTarget: audio }) {
+    if (audio.ended || audio.error) return
+    setRecitation((state) => state === 'playing' ? 'paused' : state)
+  }
+
   function openInvitation() {
     window.scrollTo(0, 0)
+    contentRef.current.scrollTop = 0
     const reduceMotion = window.matchMedia(REDUCED_MOTION).matches
     setDoorState(reduceMotion ? 'open' : 'opening')
+    playRecitation()
   }
 
   const scrollAction = autoScroll ? 'Pause auto-scroll' : 'Resume auto-scroll'
+  const audioPlaying = recitation === 'playing'
+  const audioAction = {
+    idle: 'Play recitation',
+    playing: 'Pause recitation',
+    paused: 'Resume recitation',
+    ended: 'Replay recitation',
+    error: 'Retry recitation',
+  }[recitation]
 
   return (
     <>
-      <div ref={contentRef} inert={!open}>
+      <div className="invitation-content" ref={contentRef} inert={!open}>
         <main>
           <OpeningVerse verseRef={verseRef} />
           <Invitation guest={guest} />
@@ -432,16 +482,41 @@ export default function App() {
           <ClosingDua />
         </main>
         <Contact />
-        <button
-          className="scroll-control"
-          type="button"
-          aria-label={scrollAction}
-          title={scrollAction}
-          onClick={() => setAutoScroll((enabled) => !enabled)}
-        >
-          <span className={autoScroll ? 'scroll-icon--pause' : 'scroll-icon--play'} aria-hidden="true" />
-        </button>
+        <div className="floating-controls">
+          <button
+            className="floating-control audio-control"
+            type="button"
+            aria-label={audioAction}
+            title={audioAction}
+            onClick={toggleRecitation}
+          >
+            <span className="audio-icon" aria-hidden="true" />
+            <span className={audioPlaying ? 'control-icon--pause' : 'control-icon--play'} aria-hidden="true" />
+          </button>
+          <button
+            className="floating-control scroll-control"
+            type="button"
+            aria-label={scrollAction}
+            title={scrollAction}
+            onClick={() => setAutoScroll((enabled) => !enabled)}
+          >
+            <span className={autoScroll ? 'control-icon--pause' : 'control-icon--play'} aria-hidden="true" />
+          </button>
+        </div>
       </div>
+
+      <audio
+        ref={audioRef}
+        src={RECITATION_URL}
+        preload="auto"
+        onPlay={() => setRecitation('playing')}
+        onPause={handleRecitationPause}
+        onEnded={() => setRecitation('ended')}
+        onError={() => setRecitation('error')}
+      />
+      <p className="sr-only" role="status">
+        {open && recitation === 'error' && 'The recitation could not start. Use the audio button to try again.'}
+      </p>
 
       {!open && (
         <OpeningDoors

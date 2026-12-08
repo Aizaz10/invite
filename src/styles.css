@@ -17,10 +17,10 @@
   --urdu: "Noto Nastaliq Urdu", "Amiri", serif;
   --trim: var(--color-gold);
   --focus-ring: var(--color-gold);
-  --scroll-control-size: 2.75rem;
-  --scroll-control-gap: 0.75rem;
-  --scroll-control-bottom: calc(var(--scroll-control-gap) + env(safe-area-inset-bottom, 0px));
-  --scroll-control-clearance: calc(var(--scroll-control-size) + var(--scroll-control-bottom) + 0.5rem);
+  --control-size: 2.75rem;
+  --control-gap: 0.75rem;
+  --control-bottom: calc(var(--control-gap) + env(safe-area-inset-bottom, 0px));
+  --control-clearance: calc(var(--control-size) + var(--control-bottom) + 0.5rem);
   --line-soft: color-mix(in srgb, var(--color-gold) 42%, transparent);
   --eight-point-star: polygon(
     50% 0%, 61% 23%, 85% 15%, 77% 39%, 100% 50%, 77% 61%, 85% 85%,
@@ -31,6 +31,7 @@
 
 html {
   scrollbar-gutter: stable;
+  scroll-padding-bottom: var(--control-clearance);
 }
 
 body {
@@ -283,6 +284,7 @@ button {
 }
 
 .hero {
+  --verse-font-size: clamp(2.55rem, 7.5vw, 5rem);
   color: var(--color-navy);
 }
 
@@ -309,11 +311,21 @@ button {
   width: 1.875rem;
 }
 
+.hero__bismillah,
 .hero__arabic {
   font-family: var(--arabic);
-  font-size: clamp(2.55rem, 7.5vw, 5rem);
   font-weight: 400;
   line-height: 1.55;
+  text-align: center;
+}
+
+.hero__bismillah {
+  margin-bottom: 0.4rem;
+  font-size: calc(var(--verse-font-size) * 0.77);
+}
+
+.hero__arabic {
+  font-size: var(--verse-font-size);
 }
 
 .hero__translation {
@@ -566,6 +578,7 @@ button {
 }
 
 .contact {
+  padding-bottom: var(--control-clearance);
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 700;
@@ -575,14 +588,21 @@ button {
   color: var(--color-ivory);
 }
 
-.scroll-control {
+.floating-controls {
   position: fixed;
   z-index: 2;
-  right: calc(var(--scroll-control-gap) + env(safe-area-inset-right, 0px));
-  bottom: var(--scroll-control-bottom);
+  right: calc(var(--control-gap) + env(safe-area-inset-right, 0px));
+  bottom: var(--control-bottom);
+  display: flex;
+  gap: var(--control-gap);
+  pointer-events: none;
+}
+
+.floating-control {
   display: grid;
-  width: var(--scroll-control-size);
-  height: var(--scroll-control-size);
+  width: var(--control-size);
+  height: var(--control-size);
+  pointer-events: auto;
   place-items: center;
   border: 1px solid var(--trim);
   border-radius: 50%;
@@ -591,28 +611,54 @@ button {
   box-shadow: 0 0.15rem 0.75rem color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
-[inert] .scroll-control {
+[inert] .floating-controls {
   visibility: hidden;
 }
 
-.scroll-control:hover {
+.floating-control:hover {
   border-color: var(--color-antique-gold);
   background: var(--color-ivory);
   color: var(--color-ink);
 }
 
-.scroll-icon--pause {
+.audio-control {
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: 0.25rem;
+}
+
+.audio-icon {
+  width: 0.65rem;
+  height: 0.75rem;
+  background: currentColor;
+  clip-path: polygon(0 33%, 36% 33%, 100% 0, 100% 100%, 36% 67%, 0 67%);
+}
+
+.control-icon--pause {
   width: 0.55rem;
   height: 0.85rem;
   border-inline: 2px solid currentColor;
 }
 
-.scroll-icon--play {
+.control-icon--play {
   width: 0;
   height: 0;
   margin-left: 0.13rem;
   border-block: 0.39rem solid transparent;
   border-left: 0.63rem solid currentColor;
+}
+
+@media (max-width: 47.999rem) {
+  .invitation-content {
+    height: calc(100vh - var(--control-clearance));
+    height: calc(100dvh - var(--control-clearance));
+    overflow-y: auto;
+    scroll-padding-bottom: 0.5rem;
+  }
+
+  .contact {
+    padding-bottom: 0.75rem;
+  }
 }
 
 @media (max-height: 34rem) {
@@ -662,14 +708,6 @@ button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-padding-bottom: var(--scroll-control-clearance);
-  }
-
-  .contact {
-    padding-bottom: var(--scroll-control-clearance);
-  }
-
   .door__rosette,
   .doorway__card > * {
     --reveal-distance: 12px;
