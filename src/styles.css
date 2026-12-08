@@ -320,7 +320,7 @@ button {
 }
 
 .hero__bismillah {
-  margin-bottom: 0.4rem;
+  margin-bottom: 24px;
   font-size: calc(var(--verse-font-size) * 0.77);
 }
 
