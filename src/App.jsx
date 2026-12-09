@@ -6,10 +6,12 @@ const EVENT_DATE = '2026-12-19'
 const COUNTDOWN_TARGET = Date.parse(`${EVENT_DATE}T22:00:00+05:00`)
 const DOOR_TRANSITION_MS = 1500
 const IDLE_DELAY_MS = 4000
+const AYAH_START_SECONDS = 5.18
+const AUDIO_FALLBACK_MS = 5000
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const NARROW_LAYOUT = '(max-width: 47.999rem)'
 const SCROLL_INPUTS = ['touchstart', 'touchmove', 'wheel', 'mousedown', 'keydown']
-const RECITATION_URL = `${import.meta.env.BASE_URL}audio/surah-al-hashr-ayah-21-preview.mp3`
+const RECITATION_URL = `${import.meta.env.BASE_URL}audio/arham-bismillah-ayah21-refined.mp3`
 
 function useViewportReveals(contentRef, started) {
   useLayoutEffect(() => {
@@ -73,18 +75,52 @@ function useViewportReveals(contentRef, started) {
   }, [contentRef, started])
 }
 
-function useAutoScroll(contentRef, enabled) {
-  const idleTimer = useRef(null)
+function useRecitationScrollGate(audioRef, started, recitation) {
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    if (!enabled) return
+    if (!started || ready) return
+
+    const audio = audioRef.current
+    let frame
+    let fallback
+
+    function checkPlaybackTime() {
+      if (audio.currentTime >= AYAH_START_SECONDS) {
+        setReady(true)
+      } else if (recitation === 'playing') {
+        // The media clock stops advancing while playback buffers.
+        frame = window.requestAnimationFrame(checkPlaybackTime)
+      } else if (recitation === 'error' || recitation === 'ended') {
+        fallback = window.setTimeout(() => setReady(true), AUDIO_FALLBACK_MS)
+      }
+    }
+
+    checkPlaybackTime()
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(fallback)
+    }
+  }, [audioRef, started, recitation, ready])
+
+  return ready
+}
+
+function useAutoScroll(contentRef, open, ready, enabled) {
+  const lastInteraction = useRef(-Infinity)
+  const hasStarted = useRef(false)
+
+  useEffect(() => {
+    if (!open) return
 
     const motion = window.matchMedia(REDUCED_MOTION)
     const narrowLayout = window.matchMedia(NARROW_LAYOUT)
+    let idleTimer
     let scrollInterval
 
     function stop() {
-      window.clearTimeout(idleTimer.current)
+      window.clearTimeout(idleTimer)
       window.clearInterval(scrollInterval)
     }
 
@@ -99,11 +135,12 @@ function useAutoScroll(contentRef, enabled) {
     function schedule(delay) {
       stop()
 
-      if (motion.matches || document.hidden) return
+      if (!ready || !enabled || motion.matches || document.hidden) return
 
-      idleTimer.current = window.setTimeout(() => {
+      idleTimer = window.setTimeout(() => {
         if (atBottom(scrollArea())) return
 
+        hasStarted.current = true
         scrollInterval = window.setInterval(() => {
           const area = scrollArea()
           if (atBottom(area)) {
@@ -119,8 +156,9 @@ function useAutoScroll(contentRef, enabled) {
     function onInteraction(event) {
       const activatesButton = event.type === 'mousedown' || event.type === 'touchstart' ||
         (event.type === 'keydown' && ['Enter', ' '].includes(event.key))
-      if (activatesButton && event.target?.closest?.('.audio-control')) return
+      if (activatesButton && event.target?.closest?.('.floating-controls')) return
 
+      lastInteraction.current = performance.now()
       schedule(IDLE_DELAY_MS)
     }
 
@@ -131,7 +169,8 @@ function useAutoScroll(contentRef, enabled) {
     document.addEventListener('visibilitychange', onInteraction)
     motion.addEventListener('change', onInteraction)
     narrowLayout.addEventListener('change', onInteraction)
-    schedule(850)
+    const idleRemaining = IDLE_DELAY_MS - (performance.now() - lastInteraction.current)
+    schedule(Math.max(hasStarted.current ? 850 : 0, idleRemaining))
 
     return () => {
       stop()
@@ -142,7 +181,7 @@ function useAutoScroll(contentRef, enabled) {
       motion.removeEventListener('change', onInteraction)
       narrowLayout.removeEventListener('change', onInteraction)
     }
-  }, [contentRef, enabled])
+  }, [contentRef, open, ready, enabled])
 }
 
 function Rosette({ className = '' }) {
@@ -400,8 +439,11 @@ export default function App() {
   const open = doorState === 'open'
   const guest = new URLSearchParams(window.location.search).get('to')?.trim()
 
-  useViewportReveals(contentRef, doorState !== 'closed')
-  useAutoScroll(contentRef, open && autoScroll)
+  const started = doorState !== 'closed'
+  const scrollReady = useRecitationScrollGate(audioRef, started, recitation)
+
+  useViewportReveals(contentRef, started)
+  useAutoScroll(contentRef, open, scrollReady, autoScroll)
 
   useEffect(() => {
     if (open) {
